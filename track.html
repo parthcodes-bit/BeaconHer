@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>BeaconHer — Live location</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+<script src="config.js" defer></script>
+<style>
+:root{--bg:#f4f7f5;--ink:#14231e;--card:#fff;--line:#d5e0db;--brand:#1e7b63;--warn:#b4531a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a16;--ink:#e6f1ec;--card:#16251f;--line:#2a3d35;--brand:#4cc3a0;--warn:#f0a066}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,Segoe UI,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{padding:14px 18px;font-weight:700;border-bottom:1px solid var(--line)}
+main{flex:1;display:flex;flex-direction:column;gap:12px;padding:14px;max-width:900px;width:100%;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+#map{height:55vh;min-height:300px;border-radius:16px;border:1px solid var(--line)}
+h1{font-size:18px;margin:0 0 4px}.muted{opacity:.75}.warn{color:var(--warn);font-weight:600}
+a.btn{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<header style="display:flex;align-items:center;gap:10px"><img src="assets/logo.svg" alt="" width="28" height="28"> BeaconHer · Live location</header>
+<main>
+  <div class="card"><h1 id="title">Loading…</h1><div id="detail" class="muted"></div><div id="links"></div></div>
+  <div id="map" hidden></div>
+  <div class="card muted">If you think this person is in danger and you cannot reach them, call local emergency services (112 in India). This page cannot call for help.</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get('t') || '';
+  let map, marker, circle, state = null, timer = null;
+  const ago = iso => { const s = Math.max(0, Math.round((Date.now() - new Date(iso)) / 1000)); return s < 60 ? s + ' s ago' : s < 3600 ? Math.round(s / 60) + ' min ago' : Math.round(s / 3600) + ' h ago'; };
+  function show(title, detail, warn) { $('title').textContent = title; $('detail').textContent = detail || ''; $('detail').className = warn ? 'warn' : 'muted'; }
+  function render() {
+    if (!state) return;
+    const stale = Date.now() - new Date(state.updatedAt) > 120000;
+    show(state.name + '’s live location',
+      state.lat == null ? 'Waiting for the first location update…' : 'Updated ' + ago(state.updatedAt) + (state.accuracy ? ' · accuracy ±' + Math.round(state.accuracy) + ' m' : '') + (stale ? ' · no recent update (phone may be offline or the app closed)' : ''), stale);
+  }
+  async function poll() {
+    try {
+      const c = window.SAFENET_CONFIG || {};
+      const res = await fetch(c.supabaseUrl + '/functions/v1/location', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.supabaseAnonKey }, body: JSON.stringify({ action: 'get', token }) });
+      if (res.status === 410) { clearInterval(timer); return show('This link has ended', 'The person stopped sharing or the link expired.', false); }
+      if (res.status === 404) { clearInterval(timer); return show('Link not found', 'Check that you opened the full link you were sent.', true); }
+      if (!res.ok) throw new Error('bad status');
+      state = await res.json();
+      if (state.lat != null && window.L) {
+        $('map').hidden = false;
+        const ll = [state.lat, state.lng];
+        if (!map) {
+          map = L.map('map').setView(ll, 16);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(map);
+          marker = L.marker(ll).addTo(map); circle = L.circle(ll, { radius: state.accuracy || 20, weight: 1 }).addTo(map);
+        } else { marker.setLatLng(ll); circle.setLatLng(ll).setRadius(state.accuracy || 20); map.panTo(ll); }
+        $('links').innerHTML = '';
+        const a = document.createElement('a'); a.className = 'btn'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.href = 'https://maps.google.com/?q=' + encodeURIComponent(state.lat + ',' + state.lng); a.textContent = 'Open in Maps / get directions';
+        $('links').appendChild(a);
+      }
+      render();
+    } catch { show('Cannot load location', 'Check your connection. Retrying…', true); }
+  }
+  if (!token) return show('No link', 'This page needs the link that was sent to you.', true);
+  window.addEventListener('load', () => { poll(); timer = setInterval(poll, 10000); setInterval(render, 5000); });
+})();
+</script>
+</body>
+</html>
