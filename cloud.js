@@ -289,44 +289,90 @@
   const vapid = () => { const k = cfg().vapidPublicKey; return k && !k.includes('YOUR_') ? k : null; };
   let pushOn = false;
   async function currentSub() { if (!pushSupported()) return null; const reg = await navigator.serviceWorker.getRegistration(); return reg ? reg.pushManager.getSubscription() : null; }
+  const notifSupported = () => 'Notification' in window;
   async function refreshPushUi() {
     const tag = $('#push-tag'), btn = $('#push-btn'), note = $('#push-note'), test = $('#push-test-btn');
     if (!tag) return;
+    const signed = !!C()?.ready(), canPush = signed && pushSupported() && !!vapid();
     pushOn = false;
-    if (!pushSupported()) { setTag(tag, 'Not supported', false); btn.hidden = true; note.textContent = 'This browser does not support push notifications. On iPhone, add BeaconHer to your Home Screen first.'; }
-    else if (!vapid()) { setTag(tag, 'Setup required', false); btn.hidden = true; note.textContent = 'The site config has no vapidPublicKey yet.'; }
-    else if (Notification.permission === 'denied') { setTag(tag, 'Blocked', false); btn.hidden = true; note.textContent = 'Notifications are blocked. Allow them in your browser’s site settings.'; }
+    const granted = notifSupported() && Notification.permission === 'granted';
+    if (!notifSupported()) { setTag(tag, 'On-screen only', false); btn.hidden = true; note.textContent = 'This browser cannot show notifications. Reminders appear on screen while this page is open.'; }
+    else if (Notification.permission === 'denied') { setTag(tag, 'Blocked', false); btn.hidden = true; note.textContent = 'Notifications are blocked in your browser settings. Reminders still appear on screen while this page is open.'; }
     else {
-      const sub = C()?.ready() ? await currentSub() : null;
-      pushOn = !!sub && Notification.permission === 'granted';
-      setTag(tag, pushOn ? 'Notifications on' : 'Notifications off', pushOn);
-      btn.hidden = false; btn.textContent = pushOn ? 'Turn off' : 'Enable notifications';
-      note.textContent = pushOn && !caps.push ? 'The server has no push keys yet, so reminders will not arrive.' : '';
+      const sub = canPush ? await currentSub() : null;
+      pushOn = !!sub && granted;
+      setTag(tag, pushOn ? 'Background push on' : granted ? 'On while page is open' : 'On-screen only', pushOn || granted);
+      btn.hidden = false; btn.disabled = granted && !canPush && !pushOn;
+      btn.textContent = pushOn ? 'Turn off background push' : granted ? (canPush ? 'Enable background push' : 'Notifications allowed') : 'Allow notifications';
+      note.textContent = pushOn ? (caps.push ? '' : 'The server has no push keys yet, so background reminders will not arrive.')
+        : !signed ? 'Reminders appear while this page is open. Sign in to also get them when it is closed.'
+        : !vapid() ? 'Background push needs vapidPublicKey in config.js.' : '';
     }
     if (test) test.hidden = !pushOn;
-    setTag($('#tag-push'), pushOn ? 'Notifications: on' : 'Notifications: off', pushOn);
+    setTag($('#tag-push'), pushOn ? 'Notifications: background' : granted ? 'Notifications: page open' : 'Notifications: on-screen', pushOn || granted);
   }
   async function togglePush() {
     const note = $('#push-note');
-    if (!C()?.ready()) { note.textContent = 'Sign in first.'; return; }
     try {
-      const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
       if (pushOn) {
-        const sub = await reg.pushManager.getSubscription();
+        const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription();
         if (sub) { await C().client.from('push_subscriptions').delete().eq('endpoint', sub.endpoint); await sub.unsubscribe(); }
       } else {
-        if (await Notification.requestPermission() !== 'granted') { note.textContent = 'Permission was not granted.'; return refreshPushUi(); }
-        const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(vapid()) });
-        const j = sub.toJSON();
-        const { error } = await C().client.from('push_subscriptions').upsert({
-          user_id: C().user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
-          tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata', user_agent: navigator.userAgent.slice(0, 200)
-        }, { onConflict: 'endpoint' });
-        if (error) throw error;
+        if (Notification.permission !== 'granted' && await Notification.requestPermission() !== 'granted') { note.textContent = 'Permission was not granted.'; return refreshPushUi(); }
+        if (C()?.ready() && pushSupported() && vapid()) {
+          const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+          const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(vapid()) });
+          const j = sub.toJSON();
+          const { error } = await C().client.from('push_subscriptions').upsert({
+            user_id: C().user.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+            tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata', user_agent: navigator.userAgent.slice(0, 200)
+          }, { onConflict: 'endpoint' });
+          if (error) throw error;
+        }
       }
     } catch (e) { note.textContent = 'Could not change notifications: ' + e.message; }
     refreshPushUi();
   }
+
+  /* ---------- on-screen reminders: work without any server, while this page is open ---------- */
+  const FIRED_KEY = 'safenet_fired'; // device-local, not synced
+  const dayMatches = (day, wd) => { const we = wd === 'Saturday' || wd === 'Sunday'; return day === 'Every day' || (day === 'Weekdays' && !we) || (day === 'Weekends' && we) || day === wd; };
+  function showToast(text) {
+    let box = $('#bh-toasts');
+    if (!box) {
+      box = document.createElement('div'); box.id = 'bh-toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'assertive');
+      box.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:80;display:grid;gap:8px;width:min(440px,92vw)';
+      document.body.appendChild(box);
+    }
+    const t = document.createElement('div');
+    t.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:var(--surface,#fff);color:var(--ink,#111);border:2px solid var(--brand,#1e7b63);box-shadow:0 10px 30px #0004;font-weight:600';
+    t.innerHTML = '<span>⏰ ' + esc(text) + '</span>';
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Done'; b.onclick = () => t.remove();
+    t.appendChild(b); box.appendChild(t); setTimeout(() => t.remove(), 120000);
+    try { navigator.vibrate?.([200, 100, 200]); } catch {}
+  }
+  async function osNotify(title, key) {
+    if (!notifSupported() || Notification.permission !== 'granted') return;
+    const opts = { body: title, tag: 'reminder-' + key, icon: 'assets/icons/icon-192.png', data: { url: './' } };
+    try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) return await reg.showNotification('BeaconHer check-in', opts); } catch {}
+    try { new Notification('BeaconHer check-in', opts); } catch {}
+  }
+  function checkReminders() {
+    const items = readLS('safenet_schedule', []);
+    if (!items.length) return;
+    const now = new Date(), wd = now.toLocaleDateString('en-US', { weekday: 'long' }), mins = now.getHours() * 60 + now.getMinutes(), today = now.toLocaleDateString('en-CA');
+    let fired = readLS(FIRED_KEY, {}); if (fired.day !== today) fired = { day: today, keys: [] };
+    let changed = false;
+    for (const it of items) {
+      const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(it.time || ''); if (!m || !it.title) continue;
+      const diff = mins - (Number(m[1]) * 60 + Number(m[2])), key = `${it.title}|${it.day}|${it.time}`;
+      if (diff >= 0 && diff <= 2 && dayMatches(it.day, wd) && !fired.keys.includes(key)) { fired.keys.push(key); changed = true; showToast(it.title); osNotify(it.title, key); }
+    }
+    if (changed) localStorage.setItem(FIRED_KEY, JSON.stringify(fired));
+  }
+  setInterval(checkReminders, 20000);
+  document.addEventListener('visibilitychange', checkReminders);
+
   $('#push-btn')?.addEventListener('click', togglePush);
   $('#push-test-btn')?.addEventListener('click', async () => {
     const note = $('#push-note');
@@ -334,7 +380,18 @@
     catch (e) { note.textContent = e.message; }
   });
 
-  /* ---------- AI assistant ---------- */
+  /* ---------- assistant: AI when connected, basic offline tips otherwise ---------- */
+  const TIPS = [
+    { k: /danger|emergency|attack|help me|in trouble|threat/, t: 'If you may be in danger now: call 112, move toward a lit place with people (a shop, petrol pump or a family home), and call or message someone you trust. Use the SOS button to alert your contacts. Women’s helpline: 1091.' },
+    { k: /follow|stalk|chas/, t: 'If someone is following you: do not go home. Walk to a busy, lit place (shop, hospital, police booth) and call 112. Stay on a call with someone you trust. Note what they look like and the time. Afterwards, report it and keep any messages or photos as evidence.' },
+    { k: /cab|taxi|ola|uber|rickshaw|auto|ride|driver/, t: 'Cab or auto: check the number plate and driver photo before you get in, share the trip details or a live link, sit in the back seat, and stay on a call if you feel uneasy. Ask to stop in a busy place if the route changes.' },
+    { k: /online|harass|cyber|blackmail|troll|instagram|whatsapp|fake/, t: 'Online harassment: do not reply, take dated screenshots, block and report on the platform, and report serious cases at cybercrime.gov.in. If someone threatens to share private photos, do not pay; save the evidence and tell someone you trust.' },
+    { k: /date|meet|stranger|first time/, t: 'Meeting someone new: choose a public place, arrive and leave on your own, tell a friend where you are and who you are with, share a live link, and keep your drink with you. Leave if you feel uncomfortable.' },
+    { k: /walk|night|alone|late|home|route|travel/, t: 'Walking alone: take lit, busy routes; keep your phone charged and one earphone out; tell someone your route and arrival time; share a live link from the Live Location tab; trust your instincts and enter a shop or change direction if something feels wrong.' },
+    { k: /contacts?|telegram|sos|alerts?|set ?up/, t: 'To set up alerts: add trusted contacts, then connect them on Telegram (Contacts tab) for automatic alerts, or use “Send from my phone” in SOS. Send a test message first.' }
+  ];
+  const localTips = text => (TIPS.find(x => x.k.test(text.toLowerCase())) || { t: 'I can share basic tips on walking alone, cabs and autos, being followed, online harassment, meeting someone new, and setting up SOS. If you are in danger right now, call 112.' }).t;
+
   const history = [];
   async function chat(form) {
     const input = form.elements.message, btn = form.querySelector('button'), log = $('#chat-log');
@@ -343,7 +400,8 @@
     log.insertAdjacentHTML('beforeend', item('You', esc(text)) + item('BeaconHer assistant', 'Thinking…', 'chat-pending'));
     input.value = ''; btn.disabled = true;
     const done = html => { const el = $('#chat-pending'); if (el) { el.querySelector('small').innerHTML = html; el.removeAttribute('id'); } btn.disabled = false; el?.scrollIntoView({ block: 'nearest' }); };
-    if (!C()?.ready()) return done('Please sign in to use the assistant. If you are in danger, call 112.');
+    const tips = why => done('<em>' + esc(why) + '</em><br>' + esc(localTips(text)));
+    if (!C()?.ready()) return tips('Basic tips (sign in to use the AI assistant):');
     history.push({ role: 'user', content: text });
     try {
       const r = await C().call('safety-chat', { messages: history.slice(-10) });
@@ -351,13 +409,15 @@
       done(esc(r.reply).replace(/\n/g, '<br>'));
     } catch (e) {
       history.pop();
+      if (e.status === 429) return done(esc(e.message));
+      if (e.code === 'network' || [404, 502, 503].includes(e.status)) return tips('Basic tips (the AI assistant is not connected yet):');
       done(esc(e.message) + ' If you may be in danger, call 112 or contact a trusted person now.');
     }
   }
 
   /* ---------- wiring ---------- */
-  window.SafeNetCloud && Object.assign(window.SafeNetCloud, { runSOS, chat });
+  window.SafeNetCloud && Object.assign(window.SafeNetCloud, { runSOS, chat, checkReminders });
   window.addEventListener('safenet:signedin', async () => { await loadCaps(); await loadTelegramLinks(); renderShare(); refreshPushUi(); });
   window.addEventListener('safenet:signedout', () => { Object.assign(caps, { loaded: false }); tgLinked = new Set(); renderReadiness(); });
-  renderReadiness(); renderShare(); refreshPushUi();
+  renderReadiness(); renderShare(); refreshPushUi(); checkReminders();
 })();

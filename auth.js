@@ -67,15 +67,39 @@
   }
   let saveTimer;
   async function saveCloudData() {
-    if (!client || !currentUser) return;
+    if (!client || !currentUser) return true;
     const data = {};
     for (const key of STORE_KEYS) { try { const raw=localStorage.getItem(key); if(raw!==null) data[key]=JSON.parse(raw); } catch {} }
     const { error } = await client.from('user_data').upsert({user_id:currentUser.id,data,updated_at:new Date().toISOString()},{onConflict:'user_id'});
-    if (error) { console.error('BeaconHer cloud sync:', error); syncStatus(false, error); } else syncStatus(true);
+    if (error) { console.error('BeaconHer cloud sync:', error); syncStatus(false, error); return false; }
+    syncStatus(true); return true;
   }
   window.addEventListener('safenet:datachange', () => { clearTimeout(saveTimer); saveTimer=setTimeout(saveCloudData,500); });
+  // ---- Guest mode: the app opens without an account; data stays in this browser only. ----
+  function setGuestUi(on) {
+    const lb = $('logout-button'); if (lb) lb.textContent = on ? 'Sign in' : 'Sign out';
+    const banner = $('guest-banner'); if (banner) banner.hidden = !on;
+    const small = document.querySelector('.userchip small'); if (small) small.textContent = on ? 'Guest mode · this device only' : 'Personal safety space';
+  }
+  function startGuest() {
+    currentUser = null;
+    document.body.classList.add('authenticated', 'guest');
+    setGuestUi(true);
+    const sideName = $('side-name'); if (sideName) sideName.textContent = 'Guest';
+    const avatar = $('side-avatar'); if (avatar) avatar.textContent = 'G';
+    const profileAvatar = $('profile-avatar'); if (profileAvatar) profileAvatar.textContent = 'G';
+    const email = document.querySelector('#profile-form [name="email"]'); if (email) email.value = '';
+    if (typeof window.applyTheme==='function') window.applyTheme(localStorage.getItem('safenet_theme')||'daylight');
+    if (typeof window.refreshDashboard==='function') window.refreshDashboard();
+    if (typeof window.renderContacts==='function') window.renderContacts();
+    if (typeof window.renderSchedule==='function') window.renderSchedule();
+    window.dispatchEvent(new Event('safenet:guest'));
+  }
+  function showAuthScreen() { clearError(); setMode('login'); document.body.classList.remove('authenticated'); }
+  $('guest-button')?.addEventListener('click', startGuest);
+  $('guest-signin')?.addEventListener('click', showAuthScreen);
   async function enterApp(user) {
-    currentUser=user; document.body.classList.add('authenticated');
+    currentUser=user; document.body.classList.add('authenticated'); document.body.classList.remove('guest'); setGuestUi(false);
     const name = user.user_metadata?.full_name || user.email?.split('@')[0] || 'My Account';
     const sideName=$('side-name'); if(sideName) sideName.textContent=name;
     const avatar=$('side-avatar'); if(avatar) avatar.textContent=name.trim().charAt(0).toUpperCase();
@@ -92,16 +116,16 @@
     window.dispatchEvent(new Event('safenet:signedin'));
   }
   async function init() {
-    if (!configReady()) { showError('Cloud setup is not finished. Follow SETUP_GUIDE.md to connect your free Supabase project.'); return; }
-    if (!window.supabase?.createClient) { showError('Could not load the authentication service. Check your internet connection and refresh.'); return; }
+    if (!configReady()) { startGuest(); return; }
+    if (!window.supabase?.createClient) { startGuest(); return; }
     client=window.supabase.createClient(window.SAFENET_CONFIG.supabaseUrl,window.SAFENET_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
     const {data:{session},error}=await client.auth.getSession();
-    if(error) { showError(error.message); return; }
+    if(error) { console.warn(error.message); startGuest(); return; }
     if(session?.user) { try { await enterApp(session.user); } catch(e) { showError('Signed in, but cloud data could not load: '+e.message); } }
-    else document.body.classList.remove('authenticated');
+    else startGuest();
     client.auth.onAuthStateChange(async (_event,sessionNow)=>{
       if(sessionNow?.user && !currentUser) { try { await enterApp(sessionNow.user); } catch(e) { showError('Cloud sync error: '+e.message); } }
-      if(!sessionNow) { currentUser=null; document.body.classList.remove('authenticated'); window.dispatchEvent(new Event('safenet:signedout')); }
+      if(_event==='SIGNED_OUT') { currentUser=null; window.dispatchEvent(new Event('safenet:signedout')); startGuest(); }
     });
   }
   loginForm.addEventListener('submit',async e=>{
@@ -125,7 +149,18 @@
     } catch(err){showError(err.message || 'Unable to create account.');}
     finally{button.disabled=false;button.textContent='Create account';}
   });
-  $('logout-button')?.addEventListener('click',async()=>{ try { await window.SafeNetCloud.beforeSignOut?.(); } catch {} if(client) await client.auth.signOut(); window.dispatchEvent(new Event('safenet:signedout')); currentUser=null; document.body.classList.remove('authenticated'); setMode('login'); loginForm.reset(); });
+  $('logout-button')?.addEventListener('click', async () => {
+    if (document.body.classList.contains('guest')) return showAuthScreen();
+    try { await window.SafeNetCloud.beforeSignOut?.(); } catch {}
+    const saved = await saveCloudData();
+    if (saved === false && !confirm('Your latest changes could not be saved to your account. Sign out anyway? They will be lost on this device.')) return;
+    if (client) await client.auth.signOut();
+    STORE_KEYS.forEach(k => localStorage.removeItem(k)); // do not leave this account's data in the browser
+    currentUser = null;
+    window.dispatchEvent(new Event('safenet:signedout'));
+    document.getElementById('profile-form')?.reset();
+    startGuest(); setMode('login'); loginForm.reset();
+  });
   window.addEventListener('storage',()=>{});
   init().catch(e=>showError(e.message));
 })();

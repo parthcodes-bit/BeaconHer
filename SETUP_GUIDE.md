@@ -24,7 +24,7 @@ Sign up → add a contact → look for "Saved to your account ✓" (bottom-left)
 Follow `BACKEND_SETUP.md` (Telegram bot, secrets, deploy functions).
 
 ## Troubleshooting
-- "Cloud setup is not finished": `config.js` still has the placeholder URL.
+- The app opens as a **guest** by default. If clicking "Sign in" says "Cloud setup is not finished", `config.js` still has the placeholder URL.
 - "Not saved: database table missing": run `supabase/schema.sql`.
 - Sign-up says check your email: turn off "Confirm email" (step 1.3).
 - Logo/icons missing: the `assets` folder was not uploaded.

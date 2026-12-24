@@ -13,7 +13,14 @@ Supabase → SQL Editor → paste all of `supabase/schema.sql` → Run. (Safe to
 1. In Telegram open **@BotFather** → `/newbot` → name it **BeaconHer Alerts**, username like `BeaconHerBot` (must end in `bot`; add digits if taken). Copy the **token**. Optional: `/setuserpic` and upload `assets/icons/icon-512.png` as its picture.
 2. Make up a long random string for `TELEGRAM_WEBHOOK_SECRET`.
 3. Fill `supabase/functions/.env.example` → copy to `supabase/functions/.env` (never commit it):
-   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (without @), `TELEGRAM_WEBHOOK_SECRET`, `SITE_URL`, `ALLOWED_ORIGIN`, plus `VAPID_*`, `CRON_SECRET`, `ANTHROPIC_API_KEY` as needed.
+   `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME` (without @), `TELEGRAM_WEBHOOK_SECRET`, `SITE_URL`, `ALLOWED_ORIGIN`, plus `VAPID_*`, `CRON_SECRET` and `GEMINI_API_KEY` (free, see below) as needed.
+
+## 2b. Free AI assistant (Google Gemini free tier)
+1. Go to **aistudio.google.com**, sign in with a Google account, click **Get API key → Create API key**. No card is needed for the free tier.
+2. Save it as the secret `GEMINI_API_KEY` (Supabase → Edge Functions → Secrets, or in your `.env`). Never put it in `config.js` or GitHub.
+3. Optional: `GEMINI_MODEL` lists model names to try in order (e.g. `gemini-3.5-flash-lite,gemini-3.8-flash`). Google changes model names often; if the assistant stops answering, open AI Studio, see which models are marked free, and update this secret.
+4. Free-tier limits are shown in AI Studio and can change. When the limit is reached, the app automatically shows its basic offline safety tips instead.
+5. **Privacy:** on the free tier Google may use prompts to improve its products. The app tells users not to type names, phone numbers or addresses. For stronger privacy, switch to a paid plan later.
 
 ## 3. Front-end config
 Edit `config.js`: `supabaseUrl`, `supabaseAnonKey`, `vapidPublicKey` (from `npx web-push generate-vapid-keys`; the private half goes in the secrets).
@@ -60,6 +67,6 @@ Upload this folder to GitHub Pages / Netlify. `SITE_URL` must match it (live-loc
 | `sos` | Status, SOS/test alerts (Telegram, optional SMS), Telegram invites, test push |
 | `telegram-webhook` | Receives Start/Stop from contacts (secret-verified) |
 | `location` | Live link create/update/stop; public read by secret token |
-| `safety-chat` | AI assistant (30 messages/hour/user) |
+| `safety-chat` | AI assistant via free Gemini key (30 messages/hour/user); basic offline tips if unavailable |
 | `send-reminders` | Cron: due reminders → Web Push |
 | `sms-status` | Optional Twilio delivery webhook |

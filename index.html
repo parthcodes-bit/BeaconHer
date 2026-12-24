@@ -148,7 +148,7 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 .sosbutton:active{box-shadow:inset 0 7px 16px #4a080b55,0 4px 12px #8e1b2240}
 .tag{box-shadow:inset 0 1px 0 #ffffff75}
 @media(max-width:760px){.card{box-shadow:0 9px 24px #102b2010}.sidebar{backdrop-filter:blur(20px)}}
-.brandmark{border:0!important;border-radius:0!important;display:block!important;fill:var(--brand);stroke:var(--brand);flex:none}.brandmark:after{display:none!important}.her{color:var(--brand)}</style>
+.brandmark{border:0!important;border-radius:0!important;display:block!important;fill:var(--brand);stroke:var(--brand);flex:none}.brandmark:after{display:none!important}.her{color:var(--brand)}#guest-banner[hidden]{display:none}</style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
 </head>
@@ -157,14 +157,15 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 
 <div class="auth-screen" id="auth-screen">
  <div class="auth-shell">
-  <section class="auth-intro"><div><div class="auth-brand"><svg class="brandmark" aria-hidden="true"><use href="#bh-mark"/></svg> Beacon<span class="her">Her</span></div><div><h1>Your safety.<br>Connected.</h1><p class="auth-desc">A private space to organize trusted contacts, check-ins and personal safety tools.</p></div></div><div class="auth-foot">Private cloud account access · BeaconHer 4.0</div></section>
+  <section class="auth-intro"><div><div class="auth-brand"><svg class="brandmark" aria-hidden="true"><use href="#bh-mark"/></svg><span class="wordmark">Beacon<span class="her">Her</span></span></div><div><h1>Your safety.<br>Connected.</h1><p class="auth-desc">A private space to organize trusted contacts, check-ins and personal safety tools.</p></div></div><div class="auth-foot">Optional account · BeaconHer 4.5</div></section>
   <section class="auth-form-panel">
    <h2 id="auth-title">Welcome back</h2><p class="auth-muted" id="auth-subtitle">Sign in to continue to your safety dashboard.</p>
    <div class="auth-tabs"><button type="button" class="active" id="tab-login">Sign in</button><button type="button" id="tab-register">Create account</button></div>
    <div class="auth-error" id="auth-error" role="alert"></div>
    <form class="auth-form" id="login-form"><div class="field"><label for="login-email">Email address</label><input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"></div><button class="btn primary" type="submit">Sign in</button></form>
    <form class="auth-form" id="register-form" hidden><div class="field"><label for="register-name">Full name</label><input id="register-name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"></div><div class="field"><label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div><div class="field"><label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div><div class="field"><label for="register-confirm">Confirm password</label><input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter password again"></div><button class="btn primary" type="submit">Create account</button></form>
-   <div class="auth-foot">Cloud accounts · Secure sign-in · Cross-device data sync</div>
+   <button type="button" class="btn" id="guest-button" style="width:100%;margin-top:14px">Continue as guest</button>
+   <div class="auth-foot">Guest mode keeps everything on this device only. An account adds backup, sync and automatic alerts.</div>
   </section>
  </div>
 </div>
@@ -172,7 +173,7 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 <div class="drawer-backdrop" id="drawer-backdrop"></div>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <a class="brand" href="#" data-go="dashboard"><svg class="brandmark" aria-hidden="true"><use href="#bh-mark"/></svg> Beacon<span class="her">Her</span></a>
+  <a class="brand" href="#" data-go="dashboard"><svg class="brandmark" aria-hidden="true"><use href="#bh-mark"/></svg><span class="wordmark">Beacon<span class="her">Her</span></span></a>
   <div><div class="navlabel">Your application</div><nav class="nav" id="navigation">
     <button class="active" data-go="dashboard">⌂ <span>Dashboard</span></button>
     <button data-go="sos">! <span>SOS Emergency</span></button>
@@ -187,6 +188,7 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 </aside>
 <main>
 <header class="topbar"><div class="heading-group"><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><div><div class="eyebrow">Women's safety platform</div><h1 class="title" id="page-title">Dashboard</h1><p class="sub" id="page-sub">Your safety tools, all in one place.</p></div></div><div class="topactions"><button class="btn" data-go="account">My account</button><button class="btn" id="logout-button">Sign out</button><button class="btn primary" data-go="sos">SOS</button></div></header>
+<div class="notice" id="guest-banner" hidden><strong>Guest mode.</strong> Your contacts and schedule stay on this device only. Sign in to back them up and unlock automatic Telegram alerts, live-location links, reminders and the AI assistant. Creating a new account saves what you added as a guest. <button class="btn" id="guest-signin" type="button" style="margin-top:8px;display:block">Sign in or create account</button></div>
 
 <section class="view active" id="view-dashboard">
  <article class="card hero"><div><span class="eyebrow">Your circle</span><h2>The people you'd call first, always one tap away.</h2><p>Add trusted contacts and plan check-ins so help is close when you need it.</p><div class="stats"><div><b id="dash-contact-count">0</b><span>trusted contacts</span></div><div><b id="dash-reminder-count">0</b><span>check-in reminders</span></div><div><b>Private</b><span>nothing shared automatically</span></div></div><div class="actions"><button class="btn primary" data-go="contacts">Add a contact</button><button class="btn" data-go="schedule">Plan a check-in</button><button class="btn" data-go="location">Check location</button></div></div>
@@ -215,7 +217,7 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
    <div class="notice" style="margin-bottom:0">This is a setup indicator, not a real safety score or emergency guarantee.</div>
   </article>
  </div>
- <div class="grid two" style="margin-top:16px"><article class="card"><span class="tag">Quick action</span><h2 style="margin-top:12px">Emergency options</h2><p>Open the SOS screen to preview the emergency flow and view trusted contacts.</p><div class="actions"><button class="btn primary" data-go="sos">Open SOS</button></div></article><article class="card"><span class="tag warn">Getting started</span><h2 style="margin-top:12px">Set up your account</h2><p>Add your profile and trusted contacts to personalize this prototype.</p><div class="actions"><button class="btn" data-go="account">My profile</button><button class="btn" data-go="contacts">Add contacts</button></div></article></div>
+ <div class="grid two" style="margin-top:16px"><article class="card"><span class="tag">Quick action</span><h2 style="margin-top:12px">Emergency options</h2><p>Open the SOS screen to alert your trusted contacts.</p><div class="actions"><button class="btn primary" data-go="sos">Open SOS</button></div></article><article class="card"><span class="tag warn">Getting started</span><h2 style="margin-top:12px">Set up your account</h2><p>Add your profile and trusted contacts to personalize this prototype.</p><div class="actions"><button class="btn" data-go="account">My profile</button><button class="btn" data-go="contacts">Add contacts</button></div></article></div>
 </section>
 
 <section class="view" id="view-sos">
@@ -235,13 +237,13 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 </section>
 
 <section class="view" id="view-schedule">
- <div class="grid two"><article class="card"><h2>New reminder</h2><form id="schedule-form"><div class="field"><label>Reminder title</label><input name="title" required placeholder="Reached college / Reached home"></div><div class="field"><label>Day</label><select name="day"><option>Every day</option><option>Weekdays</option><option>Weekends</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div class="field"><label>Time</label><input name="time" type="time" required></div><button class="btn primary">Save reminder</button></form></article><article class="card"><h2>Reminder information</h2><p>Reminders are saved with your BeaconHer account. With notifications enabled, BeaconHer’s server sends a push at the scheduled time even when the app is closed (on iPhone, first add BeaconHer to your Home Screen).</p><div class="actions"><span class="tag warn" id="push-tag">Notifications off</span><button class="btn" id="push-btn" type="button">Enable notifications</button><button class="btn" id="push-test-btn" type="button" hidden>Send test</button></div><p class="muted" id="push-note"></p></article></div>
+ <div class="grid two"><article class="card"><h2>New reminder</h2><form id="schedule-form"><div class="field"><label>Reminder title</label><input name="title" required placeholder="Reached college / Reached home"></div><div class="field"><label>Day</label><select name="day"><option>Every day</option><option>Weekdays</option><option>Weekends</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div class="field"><label>Time</label><input name="time" type="time" required></div><button class="btn primary">Save reminder</button></form></article><article class="card"><h2>Reminder information</h2><p>Reminders pop up on screen (and as a notification if you allow it) while this page is open. Signed-in users can also enable background push to be reminded when the app is closed (on iPhone, first add BeaconHer to your Home Screen).</p><div class="actions"><span class="tag warn" id="push-tag">Notifications off</span><button class="btn" id="push-btn" type="button">Enable notifications</button><button class="btn" id="push-test-btn" type="button" hidden>Send test</button></div><p class="muted" id="push-note"></p></article></div>
  <article class="card" style="margin-top:16px"><h2>Your reminders</h2><div class="list" id="schedule-list"></div></article>
 </section>
 
 <section class="view" id="view-assistant">
  <div class="notice">If you may be in immediate danger, contact local emergency services or a trusted person. This assistant is an AI, is not monitored by people, and cannot dispatch help.</div>
- <article class="card"><h2>Safety chat</h2><p>General safety guidance. Sign in to use it.</p><div class="list" id="chat-log"><div class="item"><div><strong>BeaconHer assistant</strong><small>Hello. I can offer general safety guidance, but I cannot contact anyone, send alerts, or see your surroundings.</small></div></div></div><form id="chat-form"><div class="field"><label>Your message</label><input name="message" required placeholder="Type a question…"></div><button class="btn primary">Send message</button></form></article>
+ <article class="card"><h2>Safety chat</h2><p>Safety guidance. Sign in for the AI assistant; basic tips work without it. The AI runs on a free service, so please do not type names, phone numbers or addresses.</p><div class="list" id="chat-log"><div class="item"><div><strong>BeaconHer assistant</strong><small>Hello. I can offer general safety guidance, but I cannot contact anyone, send alerts, or see your surroundings.</small></div></div></div><form id="chat-form"><div class="field"><label>Your message</label><input name="message" required placeholder="Type a question…"></div><button class="btn primary">Send message</button></form></article>
 </section>
 
 <section class="view" id="view-account">
@@ -262,11 +264,11 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
    </div>
   <p class="theme-status" id="theme-status" aria-live="polite">Daylight theme selected.</p>
  </article>
- <div class="grid two" style="margin-top:16px"><article class="card"><h2>Privacy & security</h2><div class="list"><div class="item"><div><strong>Location permission</strong><small>Request only when needed.</small></div><span class="tag">Ask first</span></div><div class="item"><div><strong>Profile visibility</strong><small>Production app should default to private.</small></div><span class="tag">Private</span></div><div class="item"><div><strong>Data storage</strong><small>Prototype data stays in this browser.</small></div><span class="tag">Local</span></div></div></article>
- <article class="card"><h2>Notifications</h2><p>These are design placeholders and are not connected to a notification service.</p><div class="list"><div class="item"><strong>Safety reminders</strong><span class="tag warn">Not connected</span></div><div class="item"><strong>Account alerts</strong><span class="tag warn">Not connected</span></div><div class="item"><strong>Emergency notifications</strong><span class="tag warn">Not connected</span></div></div></article></div>
- <div class="notice">Security note: there is no real login, password storage, cloud database, encryption, or account recovery in this front-end prototype. A secure backend is required before public use.</div>
+ <div class="grid two" style="margin-top:16px"><article class="card"><h2>Privacy & security</h2><div class="list"><div class="item"><div><strong>Location permission</strong><small>Request only when needed.</small></div><span class="tag">Ask first</span></div><div class="item"><div><strong>Profile visibility</strong><small>Production app should default to private.</small></div><span class="tag">Private</span></div><div class="item"><div><strong>Data storage</strong><small>Guests: this browser only. Signed in: saved to your account.</small></div><span class="tag">Local or cloud</span></div></div></article>
+ <article class="card"><h2>Notifications</h2><p>Reminders and alerts use these channels.</p><div class="list"><div class="item"><div><strong>Safety reminders</strong><small>Turn on in Safety Schedule (needs an account).</small></div><span class="tag">Push</span></div><div class="item"><div><strong>SOS alerts to contacts</strong><small>Telegram (automatic) or your own SMS / WhatsApp.</small></div><span class="tag">Telegram · Phone</span></div></div></article></div>
+ <div class="notice">Security: accounts use Supabase sign-in with hashed passwords, and each user’s data is protected by database rules so only that user can read it. Guest data stays in this browser. BeaconHer is not a substitute for emergency services.</div>
 </section>
-<footer>BeaconHer 4.0 · Public cloud edition · Safety features are not a substitute for emergency services.</footer>
+<footer>BeaconHer 4.5 · Safety features are not a substitute for emergency services.</footer>
 </main></div>
 <button class="fab" data-go="sos" aria-label="Open SOS">SOS</button>
 
