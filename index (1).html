@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BeaconHer — Women's Safety</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1e7b63"><link rel="icon" type="image/svg+xml" href="assets/logo.svg"><link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png"><link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--r:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Figtree,system-ui,Segoe UI,Arial,sans-serif;transition:background-color .45s,color .45s;-webkit-font-smoothing:antialiased}
+body,.sidebar,.card,.item,.btn,.tag,.notice,.field input,.field select,.field textarea,.topbar,.theme-option,.nav button{transition:background-color .45s,color .45s,border-color .45s}
+h1,h2,h3,.brand,.stat,.sosbutton,.you,.stats b{font-family:"Bricolage Grotesque",Figtree,system-ui,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;color:inherit}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2.5px solid var(--brand);outline-offset:2px}
+body[data-theme=daylight]{--bg:#f2f6f1;--surface:#fff;--surface2:#e8efe9;--ink:#14302a;--muted:#567068;--line:#d5e0d8;--brand:#1e7b63;--brand-ink:#fff;--brand-soft:#ddefe6;--sos:#d63227;--sos-ink:#fff;--ok:#1e7b63;--warn:#9a6208;--warn-soft:#fbefd5}
+body[data-theme=lilac]{--bg:#f5f2fa;--surface:#fff;--surface2:#ece7f6;--ink:#2a2144;--muted:#6b6285;--line:#ddd5ec;--brand:#6f4fc4;--brand-ink:#fff;--brand-soft:#e7dff7;--sos:#d63227;--sos-ink:#fff;--ok:#2d7d62;--warn:#946010;--warn-soft:#f8ecd6}
+body[data-theme=rose]{--bg:#fbf3f5;--surface:#fff;--surface2:#f5e6ea;--ink:#3a1727;--muted:#86606e;--line:#ebd3da;--brand:#b02f68;--brand-ink:#fff;--brand-soft:#f8dce6;--sos:#d9440f;--sos-ink:#fff;--ok:#2d7d62;--warn:#946010;--warn-soft:#f8ecd6}
+body[data-theme=sky]{--bg:#eff5fa;--surface:#fff;--surface2:#e2ecf5;--ink:#12293f;--muted:#566f88;--line:#d0deea;--brand:#1f6fb5;--brand-ink:#fff;--brand-soft:#dbe9f6;--sos:#d63227;--sos-ink:#fff;--ok:#1e7b63;--warn:#946010;--warn-soft:#f8ecd6}
+body[data-theme=nightlight]{color-scheme:dark;--bg:#1a1730;--surface:#25213f;--surface2:#2f2a4d;--ink:#f1eefa;--muted:#a9a3c6;--line:#3a3560;--brand:#ffc25e;--brand-ink:#2b1d00;--brand-soft:#3b3252;--sos:#ff5c4d;--sos-ink:#2b0805;--ok:#7fe0b6;--warn:#ffc25e;--warn-soft:#41355a}
+body[data-theme=evergreen]{color-scheme:dark;--bg:#0f2420;--surface:#17332d;--surface2:#1f3f38;--ink:#e9f5ef;--muted:#9dbbb0;--line:#2b4d44;--brand:#6eddb3;--brand-ink:#06261c;--brand-soft:#214a40;--sos:#ff6a57;--sos-ink:#2b0805;--ok:#6eddb3;--warn:#f1c675;--warn-soft:#3b3a2a}
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+.sidebar{background:var(--surface);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px;font-size:21px;font-weight:700;letter-spacing:-.3px}
+.brandmark{width:34px;height:34px;border-radius:50%;border:3px solid var(--brand);display:grid;place-items:center;font-size:0;position:relative}
+.brandmark:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--brand)}
+.navlabel{font-size:12px;color:var(--muted);padding:0 12px;margin-bottom:8px}.nav{display:grid;gap:3px}
+.nav button{width:100%;border:0;background:transparent;color:var(--muted);padding:11px 12px;border-radius:12px;text-align:left;display:flex;align-items:center;gap:12px;font-weight:600;min-height:44px}
+.nav button:hover{background:var(--surface2);color:var(--ink)}.nav button.active{background:var(--brand-soft);color:var(--brand)}
+.sidebarbottom{margin-top:auto;border-top:1px solid var(--line);padding-top:15px}.userchip{display:flex;align-items:center;gap:10px;padding:8px}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;flex-shrink:0}
+main{min-width:0;padding:30px clamp(17px,4vw,52px) 90px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.heading-group{display:flex;align-items:center;gap:12px;min-width:0}
+.eyebrow{font-size:13px;color:var(--brand);font-weight:700}
+.title{font-size:clamp(28px,4vw,40px);letter-spacing:-1px;line-height:1.1;margin:4px 0 4px;font-weight:700}.sub{margin:0;color:var(--muted)}
+.topactions{display:flex;gap:9px;align-items:center}
+.menu-toggle{display:none;border:1px solid var(--line);background:var(--surface);width:42px;height:42px;border-radius:12px;font-size:20px}
+.drawer-backdrop{display:none}
+.btn{border:1.5px solid var(--line);background:var(--surface);padding:10px 18px;border-radius:999px;font-weight:600;transition:transform .15s,background-color .3s,border-color .3s}
+.btn:hover{border-color:var(--brand);transform:translateY(-1px)}.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.btn.danger{background:transparent;border-color:color-mix(in srgb,var(--sos) 45%,transparent);color:var(--sos)}
+.grid{display:grid;gap:16px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;min-width:0}
+.card h2,.card h3{margin:0 0 6px;letter-spacing:-.4px}.card h2{font-size:22px}.card p{color:var(--muted);margin:5px 0}
+.card.hero{border-radius:28px;background:var(--brand-soft);border-color:transparent;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:28px;align-items:center;padding:clamp(22px,3.4vw,40px)}
+.hero h2{font-size:clamp(26px,3.2vw,36px);line-height:1.12;letter-spacing:-1px}.hero p{color:var(--ink);opacity:.78;max-width:46ch}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin:22px 0 4px}.stats b{display:block;font-size:30px;line-height:1.1;letter-spacing:-1px}.stats span{font-size:13px;color:var(--muted)}
+.stat{font-size:30px;font-weight:700;margin-top:12px}
+.tag{display:inline-flex;padding:4px 11px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:12px;font-weight:700}.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;font-weight:600}
+.field input,.field select,.field textarea{width:100%;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 20%,transparent)}
+.list{display:grid;gap:9px;margin-top:14px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:var(--bg);border:1px solid var(--line);border-radius:14px;width:100%;text-align:left}
+button.item:hover{border-color:var(--brand)}.item small{display:block;color:var(--muted)}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1.5px dashed var(--line);border-radius:14px}
+.notice{border-left:4px solid var(--warn);background:var(--warn-soft);color:var(--ink);border-radius:6px 14px 14px 6px;padding:12px 16px;margin:16px 0}.muted{color:var(--muted)}
+.view{display:none}.view.active{display:block;animation:viewIn .4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}}
+.circle{position:relative;width:min(100%,340px);aspect-ratio:1;justify-self:center;border:0;background:none;padding:0}
+.ring{position:absolute;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--brand) 35%,transparent);animation:ringIn 1s cubic-bezier(.2,.8,.2,1) both}
+.r1{inset:0}.r2{inset:17%;animation-delay:.14s;border-style:dashed}.r3{inset:32%;animation-delay:.28s;background:var(--surface);border-color:transparent}
+.circle:hover .r2{border-color:var(--brand)}
+.you{position:absolute;inset:40%;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:24px;font-weight:700;animation:popY .5s .55s cubic-bezier(.3,1.6,.5,1) both}
+.node{position:absolute;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--surface);border:2px solid var(--brand);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:14px;animation:popN .5s cubic-bezier(.3,1.6,.5,1) both}
+.node.ghost{border:2px dashed var(--line);color:var(--muted);background:transparent}
+@keyframes ringIn{from{transform:scale(.45);opacity:0}}@keyframes popY{from{transform:scale(0)}}@keyframes popN{from{transform:translate(-50%,-50%) scale(0)}}
+.sosarea{text-align:center;padding:28px 12px}
+.beacon{position:relative;width:200px;height:200px;margin:46px auto 38px}
+.beacon:before,.beacon:after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sos);opacity:0;animation:beacon 3s ease-out infinite}.beacon:after{animation-delay:1.5s}
+@keyframes beacon{0%{transform:scale(1);opacity:.32}100%{transform:scale(1.8);opacity:0}}
+.sosbutton{position:relative;z-index:1;width:100%;height:100%;border:0;border-radius:50%;background:var(--sos);color:var(--sos-ink);font-size:38px;font-weight:800;box-shadow:inset 0 0 0 9px #ffffff2e;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .2s}
+.holdring{position:absolute;inset:-13px;width:calc(100% + 26px);height:calc(100% + 26px);transform:rotate(-90deg);z-index:2;pointer-events:none}
+.holdring circle{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:289;stroke-dashoffset:289;transition:stroke-dashoffset .25s}
+.beacon.holding .holdring circle{stroke-dashoffset:0;transition:stroke-dashoffset 1.4s linear}.beacon.holding .sosbutton{transform:scale(.95)}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;border:0;border-radius:99px;background:var(--sos);color:var(--sos-ink);font-weight:800;padding:13px 22px;box-shadow:0 8px 24px color-mix(in srgb,var(--sos) 40%,transparent)}
+body[data-view=sos] .fab{display:none}
+.mapbox{min-height:240px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface2);display:grid;place-items:center;text-align:center;padding:20px;position:relative;overflow:hidden}
+.mapbox:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(35deg,transparent 0 38px,var(--line) 39px 40px),repeating-linear-gradient(125deg,transparent 0 56px,var(--line) 57px 58px);opacity:.7}
+.mapcontent{position:relative}.pin{font-size:34px;color:var(--brand)}
+.profilehead{display:flex;gap:14px;align-items:center}.profilehead .avatar{width:58px;height:58px;font-size:20px}
+.analytics-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.chart-wrap{height:220px;display:flex;align-items:flex-end;gap:clamp(8px,2vw,18px);padding:22px 8px 28px;border-bottom:1.5px solid var(--line)}
+.bar-group{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:9px;min-width:0}
+.bar{width:min(34px,70%);min-height:8px;border-radius:10px 10px 3px 3px;background:var(--brand);transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}
+.bar-group:nth-child(2) .bar{animation-delay:.06s}.bar-group:nth-child(3) .bar{animation-delay:.12s}.bar-group:nth-child(4) .bar{animation-delay:.18s}.bar-group:nth-child(5) .bar{animation-delay:.24s}.bar-group:nth-child(6) .bar{animation-delay:.3s}.bar-group:nth-child(7) .bar{animation-delay:.36s}
+.bar.alt{background:color-mix(in srgb,var(--brand) 38%,var(--surface))}@keyframes grow{from{transform:scaleY(0)}}
+.bar-label{font-size:12px;color:var(--muted)}.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:13px}
+.legend span{display:flex;align-items:center;gap:7px}.dot{width:9px;height:9px;border-radius:50%;background:var(--brand)}.dot.alt{background:color-mix(in srgb,var(--brand) 38%,var(--surface))}
+.metric-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 0}.metric-value{font-size:20px;font-weight:700}
+.progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.chart-note{font-size:12px;color:var(--muted);margin-top:12px}
+.livemap{height:min(62vh,460px);min-height:300px;border-radius:var(--r);border:1px solid var(--line);margin-top:16px;position:relative;overflow:hidden;background:var(--surface2);isolation:isolate}.livemap #map{height:100%}.livemap .mapcontent{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.livemap [hidden]{display:none}.readout{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--muted)}.readout b{color:var(--ink)}
+.me-wrap{background:none;border:0}.me{width:24px;height:24px;border-radius:50%;background:var(--brand);border:4px solid #fff;box-shadow:0 3px 10px #0006;position:relative}.me:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--brand);animation:mePing 2s ease-out infinite}@keyframes mePing{from{transform:scale(.5);opacity:.9}to{transform:scale(1.4);opacity:0}}.leaflet-tooltip{font-weight:700}
+.theme-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.theme-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:12px;margin-top:20px}
+.theme-option{text-align:left;padding:9px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface);display:grid;gap:5px;transition:transform .2s,border-color .3s,box-shadow .3s}
+.theme-option:hover{transform:translateY(-2px);border-color:var(--brand)}
+.theme-option[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.theme-option strong{font-size:14px;padding:0 3px}.theme-option small{font-size:12px;color:var(--muted);padding:0 3px 3px}
+.theme-preview{height:70px;border-radius:10px;padding:10px;display:flex;align-items:flex-end;gap:6px;background:var(--p-bg)}
+.theme-preview i{flex:1;height:26px;border-radius:6px;background:var(--p-card)}.theme-preview i:first-child{background:var(--p-brand);height:40px}.theme-preview i:last-child{background:var(--p-sos);flex:0 0 14px;height:14px;border-radius:50%}
+.p-daylight{--p-bg:#f2f6f1;--p-card:#fff;--p-brand:#1e7b63;--p-sos:#d63227}.p-lilac{--p-bg:#f5f2fa;--p-card:#fff;--p-brand:#6f4fc4;--p-sos:#d63227}.p-rose{--p-bg:#fbf3f5;--p-card:#fff;--p-brand:#b02f68;--p-sos:#d9440f}
+.p-sky{--p-bg:#eff5fa;--p-card:#fff;--p-brand:#1f6fb5;--p-sos:#d63227}.p-nightlight{--p-bg:#1a1730;--p-card:#3a3560;--p-brand:#ffc25e;--p-sos:#ff5c4d}.p-evergreen{--p-bg:#0f2420;--p-card:#2b4d44;--p-brand:#6eddb3;--p-sos:#ff6a57}
+.theme-status{font-size:13px!important;margin-top:14px!important}
+footer{color:var(--muted);font-size:12px;margin-top:30px}
+@media(max-width:880px){
+.app{display:block}.sidebar{position:fixed;z-index:30;left:0;top:0;bottom:0;width:min(290px,84vw);height:100dvh;overflow-y:auto;transform:translateX(-105%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+body.menu-open .sidebar{transform:none;box-shadow:18px 0 50px #0006}
+.drawer-backdrop{display:block;position:fixed;inset:0;background:#0a14188c;z-index:29;opacity:0;pointer-events:none;transition:opacity .3s}body.menu-open .drawer-backdrop{opacity:1;pointer-events:auto}
+.menu-toggle{display:inline-grid;place-items:center;flex:0 0 auto}main{padding:20px clamp(15px,3vw,28px) 90px}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:8px 0 14px;margin-bottom:14px}
+.grid.three{grid-template-columns:1fr 1fr}.card.hero{grid-template-columns:1fr}}
+@media(max-width:580px){
+.two,.three,.grid.three{grid-template-columns:minmax(0,1fr)}.title{font-size:26px}.sub{font-size:13px}.topactions .btn:first-child{display:none}
+.card{padding:18px}.chart-wrap{height:190px;gap:7px}.item{align-items:flex-start}.field input,.field select,.field textarea{font-size:16px}.beacon{width:176px;height:176px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* BeaconHer 3.1 authentication gate */
+.auth-screen{min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;background:var(--bg)}
+body:not(.authenticated) .auth-screen{display:flex}body:not(.authenticated) .app,body:not(.authenticated) .fab,body:not(.authenticated) .drawer-backdrop{display:none!important}
+.auth-shell{width:min(100%,980px);display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:28px;overflow:hidden;box-shadow:0 24px 80px #102a2018}
+.auth-intro{padding:clamp(28px,5vw,54px);background:var(--brand-soft);display:flex;flex-direction:column;justify-content:space-between;min-height:590px}
+.auth-brand{display:flex;align-items:center;gap:12px;font:700 25px 'Bricolage Grotesque',sans-serif}.auth-brand .brandmark{width:38px;height:38px}
+.auth-intro h1{font:700 clamp(32px,4vw,48px)/1.05 'Bricolage Grotesque',sans-serif;letter-spacing:-1.5px;margin:54px 0 14px}.auth-intro p{color:var(--ink);opacity:.78;max-width:38ch}
+.auth-form-panel{padding:clamp(26px,4vw,48px);display:flex;flex-direction:column;justify-content:center}.auth-form-panel h2{font:700 29px 'Bricolage Grotesque',sans-serif;margin:0 0 5px}.auth-muted{color:var(--muted);margin:0 0 20px}.auth-tabs{display:flex;gap:6px;padding:5px;background:var(--bg);border-radius:99px;margin:12px 0 20px}.auth-tabs button{flex:1;border:0;background:transparent;padding:10px;border-radius:99px;font-weight:700;color:var(--muted)}.auth-tabs button.active{background:var(--surface);color:var(--brand);box-shadow:0 2px 8px #0000000c}
+.auth-form .field{margin:12px 0}.auth-form .btn{width:100%;margin-top:10px}.auth-error{display:none;padding:11px 13px;background:var(--warn-soft);color:var(--ink);border-radius:12px;margin:12px 0;font-size:13px}.auth-error.show{display:block}.auth-switch{margin-top:18px;text-align:center;color:var(--muted);font-size:13px}.auth-switch button{border:0;background:none;color:var(--brand);font-weight:700;text-decoration:underline}.auth-foot{font-size:12px;color:var(--muted);margin-top:16px}.auth-loading{opacity:.7;pointer-events:none}
+@media(max-width:760px){.auth-shell{grid-template-columns:1fr;max-width:480px}.auth-intro{min-height:0;padding:24px}.auth-intro h1{font-size:31px;margin:25px 0 8px}.auth-intro .auth-desc{display:none}.auth-form-panel{padding:25px}}
+
+
+/* BeaconHer 4.1 glossy visual refresh */
+:root{--glass:color-mix(in srgb,var(--surface) 82%,transparent)}
+body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--brand) 13%,transparent),transparent 38%),radial-gradient(ellipse at 96% 18%,color-mix(in srgb,var(--brand) 9%,transparent),transparent 32%)}
+.sidebar,.topbar{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.sidebar{background:var(--glass);box-shadow:8px 0 35px #102b2010}
+.card{background:linear-gradient(145deg,color-mix(in srgb,var(--surface) 94%,white),var(--surface));box-shadow:0 14px 38px #102b2010,inset 0 1px 0 #ffffff70;border-color:color-mix(in srgb,var(--line) 76%,white);}
+.card.hero{background:linear-gradient(135deg,color-mix(in srgb,var(--brand-soft) 95%,white),color-mix(in srgb,var(--surface) 85%,var(--brand-soft)));box-shadow:0 20px 48px color-mix(in srgb,var(--brand) 12%,transparent)}
+.btn{box-shadow:0 4px 12px #102b200c,inset 0 1px 0 #ffffff70}
+.btn.primary{box-shadow:0 8px 20px color-mix(in srgb,var(--brand) 25%,transparent),inset 0 1px 0 #ffffff55}
+.item{box-shadow:inset 0 1px 0 #ffffff45}
+.sosarea{overflow:hidden;background:radial-gradient(circle at 50% 48%,color-mix(in srgb,var(--sos) 10%,var(--surface)),var(--surface) 58%);}
+.beacon{filter:drop-shadow(0 16px 28px color-mix(in srgb,var(--sos) 25%,transparent))}
+.sosbutton{background:radial-gradient(circle at 34% 24%,#ff8d80 0%,var(--sos) 38%,color-mix(in srgb,var(--sos) 72%,#460b12) 100%);border:7px solid #ffffff65;box-shadow:inset 0 5px 12px #ffffff70,inset 0 -12px 24px #4a080b45,0 12px 28px #8e1b2240;color:white;text-shadow:0 2px 4px #510b0b66}
+.sosbutton:active{box-shadow:inset 0 7px 16px #4a080b55,0 4px 12px #8e1b2240}
+.tag{box-shadow:inset 0 1px 0 #ffffff75}
+@media(max-width:760px){.card{box-shadow:0 9px 24px #102b2010}.sidebar{backdrop-filter:blur(20px)}}
+.brandmark{border:0!important;border-radius:0!important;display:block!important;fill:var(--brand);stroke:var(--brand);flex:none}.brandmark:after{display:none!important}.her{color:var(--brand)}#guest-banner[hidden]{display:none}</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
+</head>
+<body data-theme="daylight" data-view="dashboard">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bh-mark" viewBox="0 0 64 64"><path stroke="none" fill-rule="evenodd" d="M32 56C32 56 18 42 18 31a14 14 0 0 1 28 0C46 42 32 56 32 56Z M32 25.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 1 0 0-11Z"/><path fill="none" stroke-width="3.6" stroke-linecap="round" d="M8 31h5M51 31h5M32 7v5M15 14l3.6 3.6M49 14l-3.6 3.6"/></symbol></svg>
+
+<div class="auth-screen" id="auth-screen">
+ <div class="auth-shell">
+  <section class="auth-intro"><div><div class="auth-brand"><svg class="brandmark" aria-hidden="true"><use href="#bh-mark"/></svg><span class="wordmark">Beacon<span class="her">Her</span></span></div><div><h1>Your safety.<br>Connected.</h1><p class="auth-desc">A private space to organize trusted contacts, check-ins and personal safety tools.</p></div></div><div class="auth-foot">Optional account · BeaconHer 4.5</div></section>
+  <section class="auth-form-panel">
+   <h2 id="auth-title">Welcome back</h2><p class="auth-muted" id="auth-subtitle">Sign in to continue to your safety dashboard.</p>
+   <div class="auth-tabs"><button type="button" class="active" id="tab-login">Sign in</button><button type="button" id="tab-register">Create account</button></div>
+   <div class="auth-error" id="auth-error" role="alert"></div>
+   <form class="auth-form" id="login-form"><div class="field"><label for="login-email">Email address</label><input id="login-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div><div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="Your password"></div><button class="btn primary" type="submit">Sign in</button></form>
+   <form class="auth-form" id="register-form" hidden><div class="field"><label for="register-name">Full name</label><input id="register-name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Your full name"></div><div class="field"><label for="register-email">Email address</label><input id="register-email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com"></div><div class="field"><label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div><div class="field"><label for="register-confirm">Confirm password</label><input id="register-confirm" name="confirm" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter password again"></div><button class="btn primary" type="submit">Create account</button></form>
+   <button type="button" class="btn" id="guest-button" style="width:100%;margin-top:14px">Continue as guest</button>
+   <div class="auth-foot">Guest mode keeps everything on this device only. An account adds backup, sync and automatic alerts.</div>
+  </section>
+ </div>
+</div>
+
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#" data-go="dashboard"><svg class="brandmark" aria-hidden="true"><use href="#bh-mark"/></svg><span class="wordmark">Beacon<span class="her">Her</span></span></a>
+  <div><div class="navlabel">Your application</div><nav class="nav" id="navigation">
+    <button class="active" data-go="dashboard">⌂ <span>Dashboard</span></button>
+    <button data-go="sos">! <span>SOS Emergency</span></button>
+    <button data-go="contacts">♡ <span>Emergency Contacts</span></button>
+    <button data-go="location">◎ <span>Live Location</span></button>
+    <button data-go="schedule">◷ <span>Safety Schedule</span></button>
+    <button data-go="assistant">✦ <span>AI Safety Assistant</span></button>
+    <button data-go="account">◉ <span>My Account</span></button>
+    <button data-go="settings">⚙ <span>Account Settings</span></button>
+  </nav></div>
+  <div class="sidebarbottom"><div class="userchip"><div class="avatar" id="side-avatar">U</div><div><strong id="side-name">My Account</strong><small class="muted" style="display:block">Personal safety space</small></div></div></div>
+</aside>
+<main>
+<header class="topbar"><div class="heading-group"><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button><div><div class="eyebrow">Women's safety platform</div><h1 class="title" id="page-title">Dashboard</h1><p class="sub" id="page-sub">Your safety tools, all in one place.</p></div></div><div class="topactions"><button class="btn" data-go="account">My account</button><button class="btn" id="logout-button">Sign out</button><button class="btn primary" data-go="sos">SOS</button></div></header>
+<div class="notice" id="guest-banner" hidden><strong>Guest mode.</strong> Your contacts and schedule stay on this device only. Sign in to back them up and unlock automatic Telegram alerts, live-location links, reminders and the AI assistant. Creating a new account saves what you added as a guest. <button class="btn" id="guest-signin" type="button" style="margin-top:8px;display:block">Sign in or create account</button></div>
+
+<section class="view active" id="view-dashboard">
+ <article class="card hero"><div><span class="eyebrow">Your circle</span><h2>The people you'd call first, always one tap away.</h2><p>Add trusted contacts and plan check-ins so help is close when you need it.</p><div class="stats"><div><b id="dash-contact-count">0</b><span>trusted contacts</span></div><div><b id="dash-reminder-count">0</b><span>check-in reminders</span></div><div><b>Private</b><span>nothing shared automatically</span></div></div><div class="actions"><button class="btn primary" data-go="contacts">Add a contact</button><button class="btn" data-go="schedule">Plan a check-in</button><button class="btn" data-go="location">Check location</button></div></div>
+ <button class="circle" id="circle" data-go="contacts" aria-label="Your trusted circle. Open contacts"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><span class="you" id="circle-you">U</span><span id="circle-nodes"></span></button></article>
+ <div class="grid two" style="margin-top:16px">
+  <article class="card">
+   <div class="analytics-head"><div><span class="eyebrow">Weekly overview</span><h2 style="margin:4px 0">Safety activity</h2><p>Illustrative activity chart for the prototype.</p></div><span class="tag">This week</span></div>
+   <div class="chart-wrap" aria-label="Sample weekly safety activity bar chart">
+    <div class="bar-group"><div class="bar" style="height:42%"></div><span class="bar-label">Mon</span></div>
+    <div class="bar-group"><div class="bar" style="height:68%"></div><span class="bar-label">Tue</span></div>
+    <div class="bar-group"><div class="bar alt" style="height:54%"></div><span class="bar-label">Wed</span></div>
+    <div class="bar-group"><div class="bar" style="height:82%"></div><span class="bar-label">Thu</span></div>
+    <div class="bar-group"><div class="bar alt" style="height:61%"></div><span class="bar-label">Fri</span></div>
+    <div class="bar-group"><div class="bar" style="height:35%"></div><span class="bar-label">Sat</span></div>
+    <div class="bar-group"><div class="bar alt" style="height:73%"></div><span class="bar-label">Sun</span></div>
+   </div>
+   <div class="legend"><span><i class="dot"></i> Check-ins</span><span><i class="dot alt"></i> Planned activity</span></div>
+   <div class="chart-note">Sample values only — this chart is not connected to real tracking data.</div>
+  </article>
+  <article class="card">
+   <span class="eyebrow">Your setup</span><h2 style="margin:5px 0">Safety readiness</h2><p>Based on the information saved in this browser.</p>
+   <div class="metric-line"><div><strong>Trusted contacts</strong><div class="muted" style="font-size:12px">Contacts added</div></div><div class="metric-value" id="readiness-contacts">0</div></div>
+   <div class="progress"><i id="contacts-progress" style="width:0%"></i></div>
+   <div class="metric-line"><div><strong>Check-in reminders</strong><div class="muted" style="font-size:12px">Reminders created</div></div><div class="metric-value" id="readiness-reminders">0</div></div>
+   <div class="progress"><i id="reminders-progress" style="width:0%"></i></div>
+   <div class="notice" style="margin-bottom:0">This is a setup indicator, not a real safety score or emergency guarantee.</div>
+  </article>
+ </div>
+ <div class="grid two" style="margin-top:16px"><article class="card"><span class="tag">Quick action</span><h2 style="margin-top:12px">Emergency options</h2><p>Open the SOS screen to alert your trusted contacts.</p><div class="actions"><button class="btn primary" data-go="sos">Open SOS</button></div></article><article class="card"><span class="tag warn">Getting started</span><h2 style="margin-top:12px">Set up your account</h2><p>Add your profile and trusted contacts to personalize this prototype.</p><div class="actions"><button class="btn" data-go="account">My profile</button><button class="btn" data-go="contacts">Add contacts</button></div></article></div>
+</section>
+
+<section class="view" id="view-sos">
+ <article class="card sosarea"><div class="eyebrow">Emergency assistance</div><h2>Emergency SOS</h2><p>Press and hold, then confirm, to message your trusted contacts.</p><div class="beacon" id="beacon"><svg class="holdring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><button class="sosbutton" id="sos-trigger" aria-label="SOS. Press and hold for 3 seconds">SOS</button></div><p class="muted">Hold for 3 seconds. Releasing early cancels.</p><p><strong id="sos-readiness">Checking alert delivery status…</strong></p><div class="actions" style="justify-content:center"><span class="tag warn" id="tag-sms">Auto alerts: checking…</span><span class="tag warn" id="tag-push">Notifications: checking…</span></div></article>
+ <article class="card" style="margin-top:16px"><div class="eyebrow">Nearby emergency help</div><h3>Find nearby police stations</h3><p>With your permission, BeaconHer sends your coordinates to OpenStreetMap’s public data service to search nearby police stations. This does not alert or contact the police. Listings may be incomplete or outdated.</p><div class="actions"><button class="btn primary" type="button" id="sos-stations-btn">Find nearby stations</button><a class="btn" href="tel:112">Call 112</a></div><div class="list" id="sos-stations-list" aria-live="polite" style="margin-top:12px"></div></article>
+ <div class="notice">BeaconHer texts your trusted contacts; it does not contact emergency services. If you are in immediate danger, call <a href="tel:112"><b>112</b></a> (India) or your local emergency number.</div>
+ <article class="card"><h3>Before an emergency</h3><p>• Add trusted contacts and verify their numbers.</p><p>• Only contacts who connected themselves (Telegram Start) or agreed are messaged. Send a test message first.</p><div class="actions"><button class="btn" data-go="contacts">Manage trusted contacts</button></div></article>
+</section>
+
+<section class="view" id="view-contacts">
+ <div class="grid two"><article class="card"><h2>Add a trusted contact</h2><form id="contact-form"><div class="field"><label>Full name</label><input name="name" required placeholder="Name"></div><div class="field"><label>Phone number</label><input name="phone" type="tel" required placeholder="e.g. +91 98765 43210"></div><div class="field"><label>Relationship</label><input name="relation" placeholder="Family, friend, guardian"></div><div class="field"><label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" name="consent" required style="width:auto;margin-top:5px"> <span>This person has agreed to receive BeaconHer alerts on this number.</span></label></div><button class="btn primary">Save contact</button></form></article><article class="card"><h2>Contact privacy</h2><p>Contacts are saved to your BeaconHer account. In an SOS, BeaconHer messages contacts who connected on Telegram (they tap Start on your invite link). You can always send the message yourself from your phone instead.</p><span class="tag">Cloud sync via your account</span></article></div>
+ <article class="card" style="margin-top:16px"><h2>Your trusted contacts</h2><div class="list" id="contact-list"></div></article>
+</section>
+
+<section class="view" id="view-location">
+ <div class="grid two"><article class="card"><h2>Location status</h2><p>Allow location access to see yourself on the map. Tracking stays on this device.</p><div class="actions"><button class="btn primary" id="locate-btn">Show my location</button><button class="btn" id="track-btn">Start live tracking</button></div><div class="readout" id="readout"></div><p class="muted" id="location-result" style="margin-top:18px">Location has not been requested.</p></article><article class="card"><h2>Privacy controls</h2><p>Your location is shared with others only when you create a link or send an SOS. You can stop at any time; links also expire automatically.</p><span class="tag warn" id="share-tag">Not sharing</span><div id="share-box" style="margin-top:16px"></div></article></div>
+ <article class="card" style="margin-top:16px"><div class="eyebrow">Nearby emergency help</div><h3>Police stations near you</h3><p>Search within 10 km of your current location. Location access is requested only when you press the button; coordinates are sent to OpenStreetMap’s public data service. Listings may be incomplete or outdated.</p><button class="btn primary" type="button" id="location-stations-btn">Find nearby police stations</button><div class="list" id="location-stations-list" aria-live="polite" style="margin-top:12px"></div></article>
+ <div class="livemap"><div id="map"></div><div class="mapcontent" id="map-placeholder"><div><div class="pin">◎</div><h3>Your map appears here</h3><p>Press “Show my location” to begin.</p></div></div></div>
+</section>
+
+<section class="view" id="view-schedule">
+ <div class="grid two"><article class="card"><h2>New reminder</h2><form id="schedule-form"><div class="field"><label>Reminder title</label><input name="title" required placeholder="Reached college / Reached home"></div><div class="field"><label>Day</label><select name="day"><option>Every day</option><option>Weekdays</option><option>Weekends</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div><div class="field"><label>Time</label><input name="time" type="time" required></div><button class="btn primary">Save reminder</button></form></article><article class="card"><h2>Reminder information</h2><p>Reminders pop up on screen (and as a notification if you allow it) while this page is open. Signed-in users can also enable background push to be reminded when the app is closed (on iPhone, first add BeaconHer to your Home Screen).</p><div class="actions"><span class="tag warn" id="push-tag">Notifications off</span><button class="btn" id="push-btn" type="button">Enable notifications</button><button class="btn" id="push-test-btn" type="button" hidden>Send test</button></div><p class="muted" id="push-note"></p></article></div>
+ <article class="card" style="margin-top:16px"><h2>Your reminders</h2><div class="list" id="schedule-list"></div></article>
+</section>
+
+<section class="view" id="view-assistant">
+ <div class="notice">If you may be in immediate danger, contact local emergency services or a trusted person. This assistant is an AI, is not monitored by people, and cannot dispatch help.</div>
+ <article class="card"><h2>Safety chat</h2><p>Safety guidance. Sign in for the AI assistant; basic tips work without it. The AI runs on a free service, so please do not type names, phone numbers or addresses.</p><div class="list" id="chat-log"><div class="item"><div><strong>BeaconHer assistant</strong><small>Hello. I can offer general safety guidance, but I cannot contact anyone, send alerts, or see your surroundings.</small></div></div></div><form id="chat-form"><div class="field"><label>Your message</label><input name="message" required placeholder="Type a question…"></div><button class="btn primary">Send message</button></form></article>
+</section>
+
+<section class="view" id="view-account">
+ <div class="grid two"><article class="card"><div class="profilehead"><div class="avatar" id="profile-avatar">U</div><div><h2>Personal profile</h2><p>Update your account information.</p></div></div><form id="profile-form"><div class="field"><label>Full name</label><input name="name" placeholder="Your name"></div><div class="field"><label>Email address</label><input name="email" type="email" placeholder="you@example.com"></div><div class="field"><label>Phone number</label><input name="phone" type="tel" placeholder="Your phone number"></div><button class="btn primary">Save profile</button></form></article>
+ <article class="card"><h2>Account overview</h2><div class="list"><button class="item" data-go="settings"><span><strong>Account settings</strong><small>Privacy, notifications and security</small></span>›</button><button class="item" data-go="contacts"><span><strong>Emergency contacts</strong><small>Manage trusted people</small></span>›</button><button class="item" data-go="schedule"><span><strong>Safety schedule</strong><small>Manage check-in reminders</small></span>›</button></div></article></div>
+</section>
+
+<section class="view" id="view-settings">
+ <article class="card theme-card">
+  <div class="theme-heading"><div><span class="eyebrow">Personalize BeaconHer</span><h2 style="margin:5px 0">Choose your theme</h2><p>The selected appearance applies to this app on desktop and mobile.</p></div><span class="tag">Appearance</span></div>
+  <div class="theme-options" role="group" aria-label="Choose application theme">
+   <button class="theme-option" type="button" data-theme-choice="daylight" aria-pressed="false"><span class="theme-preview p-daylight"><i></i><i></i><i></i></span><strong>Daylight</strong><small>Jade · calm</small></button>
+   <button class="theme-option" type="button" data-theme-choice="lilac" aria-pressed="false"><span class="theme-preview p-lilac"><i></i><i></i><i></i></span><strong>Lilac</strong><small>Violet · soft</small></button>
+   <button class="theme-option" type="button" data-theme-choice="rose" aria-pressed="false"><span class="theme-preview p-rose"><i></i><i></i><i></i></span><strong>Rose</strong><small>Berry · warm</small></button>
+   <button class="theme-option" type="button" data-theme-choice="sky" aria-pressed="false"><span class="theme-preview p-sky"><i></i><i></i><i></i></span><strong>Sky</strong><small>Blue · open</small></button>
+   <button class="theme-option" type="button" data-theme-choice="nightlight" aria-pressed="false"><span class="theme-preview p-nightlight"><i></i><i></i><i></i></span><strong>Nightlight</strong><small>Indigo · amber</small></button>
+   <button class="theme-option" type="button" data-theme-choice="evergreen" aria-pressed="false"><span class="theme-preview p-evergreen"><i></i><i></i><i></i></span><strong>Evergreen</strong><small>Forest · mint</small></button>
+   </div>
+  <p class="theme-status" id="theme-status" aria-live="polite">Daylight theme selected.</p>
+ </article>
+ <div class="grid two" style="margin-top:16px"><article class="card"><h2>Privacy & security</h2><div class="list"><div class="item"><div><strong>Location permission</strong><small>Request only when needed.</small></div><span class="tag">Ask first</span></div><div class="item"><div><strong>Profile visibility</strong><small>Production app should default to private.</small></div><span class="tag">Private</span></div><div class="item"><div><strong>Data storage</strong><small>Guests: this browser only. Signed in: saved to your account.</small></div><span class="tag">Local or cloud</span></div></div></article>
+ <article class="card"><h2>Notifications</h2><p>Reminders and alerts use these channels.</p><div class="list"><div class="item"><div><strong>Safety reminders</strong><small>Turn on in Safety Schedule (needs an account).</small></div><span class="tag">Push</span></div><div class="item"><div><strong>SOS alerts to contacts</strong><small>Telegram (automatic) or your own SMS / WhatsApp.</small></div><span class="tag">Telegram · Phone</span></div></div></article></div>
+ <div class="notice">Security: accounts use Supabase sign-in with hashed passwords, and each user’s data is protected by database rules so only that user can read it. Guest data stays in this browser. BeaconHer is not a substitute for emergency services.</div>
+</section>
+<footer>BeaconHer 4.5 · Safety features are not a substitute for emergency services.</footer>
+</main></div>
+<button class="fab" data-go="sos" aria-label="Open SOS">SOS</button>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const K={contacts:"safenet_contacts",schedule:"safenet_schedule",profile:"safenet_profile"};
+const titles={dashboard:["Dashboard","Your safety tools, all in one place."],sos:["SOS Emergency","Hold to alert your trusted contacts with a live-location link."],contacts:["Emergency Contacts","Manage the people you trust."],location:["Live Location","See your location and share a live link only when you choose."],schedule:["Safety Schedule","Create check-in reminders for your routine."],assistant:["AI Safety Assistant","General safety guidance from an AI assistant."],account:["My Account","Manage your profile and account information."],settings:["Account Settings","Privacy and preference controls."]};
+function read(k,d=[]){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v));window.dispatchEvent(new Event("safenet:datachange"))}
+const THEME_KEY="safenet_theme";
+const validThemes=["daylight","lilac","rose","sky","nightlight","evergreen"];
+const legacyThemes={midnight:"nightlight",light:"daylight",ocean:"sky",forest:"evergreen"};
+function applyTheme(theme,announce=false){
+ const t=legacyThemes[theme]||theme,selected=validThemes.includes(t)?t:"daylight";
+ document.body.dataset.theme=selected;
+ localStorage.setItem(THEME_KEY,selected);window.dispatchEvent(new Event("safenet:datachange"));
+ $$("[data-theme-choice]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.themeChoice===selected)));
+ const status=$("#theme-status");
+ if(status){const label=selected.charAt(0).toUpperCase()+selected.slice(1);status.textContent=label+" theme selected."}
+ document.documentElement.style.colorScheme=["nightlight","evergreen"].includes(selected)?"dark":"light";
+}
+$$("[data-theme-choice]").forEach(button=>button.addEventListener("click",()=>applyTheme(button.dataset.themeChoice,true)));
+function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function go(id){if(!titles[id])return;if(id==="location"&&map)setTimeout(()=>map.invalidateSize(),60);$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+id));$$("[data-go]").forEach(b=>b.classList.toggle("active",b.dataset.go===id));document.body.dataset.view=id;$("#page-title").textContent=titles[id][0];$("#page-sub").textContent=titles[id][1];history.replaceState(null,"","#"+id);window.scrollTo({top:0,behavior:"smooth"});if(id==="contacts")renderContacts();if(id==="schedule")renderSchedule()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){e.preventDefault();go(b.dataset.go)}});
+function renderContacts(){const host=$("#contact-list"),a=read(K.contacts);host.innerHTML=a.length?a.map((c,i)=>`<div class="item"><div><strong>${esc(c.name)}</strong><small>${esc(c.relation)} · ${esc(c.phone)}</small><small>${c.consent?"Agreed to receive alerts":"No consent recorded — will not receive alerts"}</small></div><div class="actions" style="margin:0">${c.consent?"":`<button class="btn" data-consent="${i}" type="button">Confirm consent</button>`}<button class="btn danger" data-remove="${i}">Remove</button></div></div>`).join(""):'<div class="empty">No emergency contacts added yet.</div>';$$("[data-consent]").forEach(b=>b.onclick=()=>{if(!confirm("Confirm this person has agreed to receive BeaconHer alerts on this number?"))return;let a=read(K.contacts);a[+b.dataset.consent].consent=true;save(K.contacts,a);renderContacts()});$$("[data-remove]").forEach(b=>b.onclick=()=>{let a=read(K.contacts);a.splice(+b.dataset.remove,1);save(K.contacts,a);renderContacts();refreshDashboard()})}
+$("#contact-form").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),a=read(K.contacts);a.push({name:f.get("name"),phone:f.get("phone"),relation:f.get("relation"),id:(window.crypto&&crypto.randomUUID?crypto.randomUUID():"c"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)),consent:f.get("consent")==="on",addedAt:new Date().toISOString()});save(K.contacts,a);e.target.reset();renderContacts();refreshDashboard()};
+function renderSchedule(){let host=$("#schedule-list"),a=read(K.schedule);host.innerHTML=a.length?a.map((x,i)=>`<div class="item"><div><strong>${esc(x.title)}</strong><small>${esc(x.day)} · ${esc(x.time)}</small></div><div class="actions" style="margin:0"><button class="btn" data-edit="${i}" type="button">Edit</button><button class="btn danger" data-del="${i}" type="button">Remove</button></div></div>`).join(""):'<div class="empty">No reminders scheduled yet.</div>';
+ $$('[data-edit]').forEach(b=>b.onclick=()=>{const i=+b.dataset.edit,items=read(K.schedule),item=items[i];if(!item)return;const title=prompt('Edit reminder title:',item.title);if(title===null)return;const time=prompt('Edit time (24-hour HH:MM):',item.time);if(time===null)return;if(!title.trim()||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){alert('Enter a title and a valid time such as 18:30.');return}items[i]={...item,title:title.trim(),time};save(K.schedule,items);renderSchedule()});
+ $$('[data-del]').forEach(b=>b.onclick=()=>{let items=read(K.schedule);items.splice(+b.dataset.del,1);save(K.schedule,items);renderSchedule();refreshDashboard()})}
+$("#schedule-form").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),a=read(K.schedule);a.push({title:f.get("title"),day:f.get("day"),time:f.get("time"),createdAt:new Date().toISOString()});save(K.schedule,a);e.target.reset();renderSchedule();refreshDashboard()};
+$("#profile-form").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),p={name:f.get("name"),email:f.get("email"),phone:f.get("phone")};save(K.profile,p);updateProfile();alert(window.SafeNetCloud&&window.SafeNetCloud.ready()?"Profile saved. Watch the bottom-left message to confirm it reached your account.":"Profile saved on this device only. Sign in to save it to your account.")};
+function updateProfile(){let p=read(K.profile,{}),name=p.name||"My Account";$("#side-name").textContent=name;renderCircle();$("#side-avatar").textContent=(name[0]||"U").toUpperCase();$("#profile-avatar").textContent=(name[0]||"U").toUpperCase();for(let k of ["name","email","phone"])if($("#profile-form").elements[k])$("#profile-form").elements[k].value=p[k]||""}
+function refreshDashboard(){
+ const contacts=read(K.contacts).length, reminders=read(K.schedule).length;
+ $("#dash-contact-count").textContent=contacts;$("#dash-reminder-count").textContent=reminders;
+ $("#readiness-contacts").textContent=contacts;$("#readiness-reminders").textContent=reminders;
+ $("#contacts-progress").style.width=Math.min(contacts/3*100,100)+"%";
+ $("#reminders-progress").style.width=Math.min(reminders/3*100,100)+"%";
+ renderCircle();
+}
+function renderCircle(){
+ const host=$("#circle-nodes"),you=$("#circle-you");if(!host)return;
+ const name=(read(K.profile,{}).name||"You").trim();you.textContent=(name[0]||"Y").toUpperCase();
+ const c=read(K.contacts).slice(0,6),pos=(r,deg)=>{const a=deg*Math.PI/180;return `left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%`};
+ host.innerHTML=c.length?c.map((x,i)=>`<span class="node" title="${esc(x.name)}" style="${pos(i%2?33:48,-70+i*62)};animation-delay:${.7+i*.09}s">${esc((x.name||"?").trim()[0]||"?").toUpperCase()}</span>`).join(""):[-60,60,180].map((d,i)=>`<span class="node ghost" style="${pos(i==1?48:33,d)};animation-delay:${.7+i*.1}s">+</span>`).join("");
+}
+function sosActivate(){if(window.SafeNetCloud&&window.SafeNetCloud.runSOS)return window.SafeNetCloud.runSOS();alert("SOS is unavailable: the BeaconHer backend script did not load. Call 112 in an emergency.")}
+(function(){const b=$("#sos-trigger"),w=$("#beacon");let t=null;
+ const stop=()=>{clearTimeout(t);t=null;w.classList.remove("holding")};
+ const start=()=>{if(t)return;w.classList.add("holding");t=setTimeout(()=>{stop();if(navigator.vibrate)navigator.vibrate(60);sosActivate()},3000)};
+ b.addEventListener("pointerdown",e=>{e.preventDefault();start()});
+ ["pointerup","pointerleave","pointercancel","blur","keyup"].forEach(ev=>b.addEventListener(ev,stop));
+ b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();start()}});
+ b.addEventListener("contextmenu",e=>e.preventDefault());})();
+var map=null,marker=null,accCircle=null,trail=null,watchId=null,pts=[],stationLayer=null,lastFix=null,nearbyStations=[];
+const brandColor=()=>getComputedStyle(document.body).getPropertyValue("--brand").trim()||"#1e7b63";
+function ensureMap(){const out=$("#location-result");if(map)return true;
+ if(!window.L){out.textContent="The map library could not load. Check your internet connection and reload.";return false}
+ $("#map-placeholder").hidden=true;map=L.map("map").setView([22.3,73.2],5);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
+ trail=L.polyline([],{weight:5,opacity:.85,color:brandColor()}).addTo(map);stationLayer=L.layerGroup().addTo(map);return true}
+function showFix(p,recenter){const c=p.coords,ll=[c.latitude,c.longitude],col=brandColor();lastFix={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy};
+ if(!marker){marker=L.marker(ll,{icon:L.divIcon({className:"me-wrap",html:'<div class="me"></div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:1000}).addTo(map).bindTooltip("You are here",{permanent:true,direction:"top",offset:[0,-14]});accCircle=L.circle(ll,{radius:c.accuracy,color:col,weight:1,fillOpacity:.12}).addTo(map);map.setView(ll,17)}
+ else{marker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy);if(recenter)map.panTo(ll)}
+ if(watchId!==null){pts.push(ll);trail.setLatLngs(pts)}
+ const kmh=c.speed==null?"–":(c.speed*3.6).toFixed(1)+" km/h";
+ $("#location-result").textContent=`${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}`;
+ $("#readout").innerHTML=`<span>Accuracy <b>±${Math.round(c.accuracy)} m</b></span><span>Speed <b>${kmh}</b></span><span>Updated <b>${new Date(p.timestamp).toLocaleTimeString()}</b></span>`}
+function stationDistance(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function mapsDirectionsUrl(origin,station){return "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin.lat+","+origin.lon)+"&destination="+encodeURIComponent(station.lat+","+station.lon)+"&travelmode=driving"}
+function renderStations(host,stations,origin){if(!host)return;if(!stations.length){host.innerHTML='<div class="empty">No police stations were found within 10 km. Try Google Maps or call 112 if you need urgent help.</div>';return}host.innerHTML=stations.map((st,i)=>`<div class="item"><div><strong>${esc(st.name)}</strong><small>${st.distance.toFixed(1)} km away · OpenStreetMap data</small>${st.address?`<small>${esc(st.address)}</small>`:""}</div><a class="btn" href="${mapsDirectionsUrl(origin,st)}" target="_blank" rel="noopener noreferrer">Directions</a></div>`).join("")}
+async function searchNearbyStations(origin,source){const host=source==="sos"?$("#sos-stations-list"):$("#location-stations-list");if(host)host.innerHTML='<div class="empty">Searching OpenStreetMap for nearby police stations…</div>';const query=`[out:json][timeout:20];(node["amenity"="police"](around:10000,${origin.lat},${origin.lon});way["amenity"="police"](around:10000,${origin.lat},${origin.lon});relation["amenity"="police"](around:10000,${origin.lat},${origin.lon}););out center tags;`;
+ try{let data=null,lastError=null;const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];for(const endpoint of endpoints){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query),signal:controller.signal});if(!response.ok)throw new Error("Map data service returned "+response.status);data=await response.json();break}catch(error){lastError=error;console.warn("Overpass endpoint failed:",endpoint,error)}finally{clearTimeout(timer)}}if(!data)throw lastError||new Error("All map data services are unavailable");const found=(data.elements||[]).map(el=>{const lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;const tags=el.tags||{},name=tags.name||tags["name:en"]||"Police station";const address=[tags["addr:street"],tags["addr:city"]||tags["addr:district"]].filter(Boolean).join(", ");return {id:el.type+"/"+el.id,name,address,lat,lon,distance:stationDistance(origin,{lat,lon})}}).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,8);nearbyStations=found;renderStations(host,found,origin);
+ if(map&&source!=="sos"){if(!stationLayer)stationLayer=L.layerGroup().addTo(map);stationLayer.clearLayers();found.forEach(st=>L.marker([st.lat,st.lon]).bindPopup(`<strong>${esc(st.name)}</strong><br>${st.distance.toFixed(1)} km away<br><a href="${mapsDirectionsUrl(origin,st)}" target="_blank" rel="noopener noreferrer">Get directions</a>`).addTo(stationLayer));if(found.length){const bounds=L.latLngBounds([[origin.lat,origin.lon],...found.map(st=>[st.lat,st.lon])]);map.fitBounds(bounds.pad(.18),{maxZoom:14})}}
+ }catch(err){console.error("Nearby station search failed",err);if(host)host.innerHTML=`<div class="empty">Could not load station data (${esc(err&&err.message||"unknown error")}). <a href="https://www.google.com/maps/search/police+station/@${origin.lat},${origin.lon},14z" target="_blank" rel="noopener noreferrer">Search in Google Maps</a>. For urgent help in India, call 112.</div>`}}
+function requestStationSearch(source){if(!navigator.geolocation){alert("Location is not supported by this browser.");return}const host=source==="sos"?$("#sos-stations-list"):$("#location-stations-list");if(host)host.innerHTML='<div class="empty">Requesting location permission…</div>';navigator.geolocation.getCurrentPosition(p=>{const origin={lat:p.coords.latitude,lon:p.coords.longitude};lastFix={...origin,accuracy:p.coords.accuracy};if(source!=="sos"){if(!ensureMap())return;showFix(p,true)}searchNearbyStations(origin,source)},err=>{if(host)host.innerHTML=err.code===1?'<div class="empty">Location permission was denied. Allow location access in browser settings to search nearby stations.</div>':'<div class="empty">Could not determine your location. Check GPS/location services and try again.</div>'},{enableHighAccuracy:true,timeout:20000,maximumAge:60000})}
+$("#location-stations-btn").onclick=()=>requestStationSearch("location");
+$("#sos-stations-btn").onclick=()=>requestStationSearch("sos");
+function geoError(err){$("#location-result").textContent=err.code===1?"Location permission was denied. Allow it in your browser's site settings.":"Unable to get location. Turn on GPS or location services and try again."}
+const geoOpts={enableHighAccuracy:true,timeout:20000,maximumAge:0},geoLow={enableHighAccuracy:false,timeout:20000,maximumAge:60000};
+$("#locate-btn").onclick=()=>{const out=$("#location-result");if(!navigator.geolocation){out.textContent="Location is not supported by this browser.";return}if(!ensureMap())return;out.textContent="Requesting location permission…";navigator.geolocation.getCurrentPosition(p=>showFix(p,true),e=>{if(e.code===3||e.code===2){out.textContent="GPS is slow, trying approximate location…";navigator.geolocation.getCurrentPosition(p=>showFix(p,true),geoError,geoLow)}else geoError(e)},geoOpts)};
+$("#track-btn").onclick=()=>{const btn=$("#track-btn"),tag=$("#share-tag"),out=$("#location-result");
+ if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;btn.textContent="Start live tracking";btn.classList.remove("danger");tag.textContent="Not sharing";tag.classList.add("warn");return}
+ if(!navigator.geolocation){out.textContent="Location is not supported by this browser.";return}if(!ensureMap())return;
+ pts=[];trail.setLatLngs([]);out.textContent="Waiting for GPS signal…";
+ watchId=navigator.geolocation.watchPosition(p=>showFix(p,true),e=>{if(e.code===3){out.textContent="Still waiting for a GPS signal…";return}geoError(e);if(e.code===1){navigator.geolocation.clearWatch(watchId);watchId=null;btn.textContent="Start live tracking";btn.classList.remove("danger")}},geoOpts);
+ btn.textContent="Stop tracking";btn.classList.add("danger");tag.textContent="Tracking on this device only";tag.classList.remove("warn")};
+$("#chat-form").onsubmit=e=>{e.preventDefault();if(window.SafeNetCloud&&window.SafeNetCloud.chat)return window.SafeNetCloud.chat(e.target);alert("The assistant is unavailable: backend script did not load.")};
+
+const menuToggle=$("#menu-toggle"),drawerBackdrop=$("#drawer-backdrop");
+function closeMenu(){document.body.classList.remove("menu-open");menuToggle?.setAttribute("aria-expanded","false")}
+menuToggle?.addEventListener("click",()=>{const opened=document.body.classList.toggle("menu-open");menuToggle.setAttribute("aria-expanded",String(opened))});
+drawerBackdrop?.addEventListener("click",closeMenu);
+$$(".nav [data-go]").forEach(b=>b.addEventListener("click",closeMenu));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+
+applyTheme(localStorage.getItem(THEME_KEY)||"daylight");updateProfile();refreshDashboard();renderContacts();renderSchedule();const start=location.hash.slice(1);if(titles[start])go(start);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('guest-banner');
+document.getElementById('guest-button').onclick=()=>{document.body.classList.add('authenticated');b.hidden=false};
+document.getElementById('guest-signin').onclick=()=>{document.body.classList.remove('authenticated');b.hidden=true};
+window.addEventListener('safenet:signedin',()=>b.hidden=true)});
+</script>
+<script src="config.js" defer></script>
+<script src="auth.js" defer></script>
+<script src="cloud.js" defer></script>
+</body></html>
