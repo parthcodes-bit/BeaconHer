@@ -22,7 +22,7 @@
       return out;
     }
   };
-  const STORE_KEYS = ['safenet_contacts','safenet_schedule','safenet_profile','safenet_theme'];
+  const STORE_KEYS = ['safenet_contacts','safenet_schedule','safenet_profile','safenet_theme','safenet_checkins'];
   function showError(message) { errorBox.textContent = message; errorBox.classList.add('show'); }
   function clearError() { errorBox.textContent = ''; errorBox.classList.remove('show'); }
   function setMode(next) {

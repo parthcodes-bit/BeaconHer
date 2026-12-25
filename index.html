@@ -195,18 +195,11 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
  <button class="circle" id="circle" data-go="contacts" aria-label="Your trusted circle. Open contacts"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><span class="you" id="circle-you">U</span><span id="circle-nodes"></span></button></article>
  <div class="grid two" style="margin-top:16px">
   <article class="card">
-   <div class="analytics-head"><div><span class="eyebrow">Weekly overview</span><h2 style="margin:4px 0">Safety activity</h2><p>Illustrative activity chart for the prototype.</p></div><span class="tag">This week</span></div>
-   <div class="chart-wrap" aria-label="Sample weekly safety activity bar chart">
-    <div class="bar-group"><div class="bar" style="height:42%"></div><span class="bar-label">Mon</span></div>
-    <div class="bar-group"><div class="bar" style="height:68%"></div><span class="bar-label">Tue</span></div>
-    <div class="bar-group"><div class="bar alt" style="height:54%"></div><span class="bar-label">Wed</span></div>
-    <div class="bar-group"><div class="bar" style="height:82%"></div><span class="bar-label">Thu</span></div>
-    <div class="bar-group"><div class="bar alt" style="height:61%"></div><span class="bar-label">Fri</span></div>
-    <div class="bar-group"><div class="bar" style="height:35%"></div><span class="bar-label">Sat</span></div>
-    <div class="bar-group"><div class="bar alt" style="height:73%"></div><span class="bar-label">Sun</span></div>
-   </div>
+   <div class="analytics-head"><div><span class="eyebrow">Weekly overview</span><h2 style="margin:4px 0">Safety activity</h2><p>Your planned reminders and check-ins for this week.</p></div><span class="tag">This week</span></div>
+   <div class="chart-wrap" role="img" aria-label="Weekly safety activity chart"></div>
+   <div class="actions" style="margin-top:14px"><button class="btn primary" id="checkin-now" type="button">I’m safe — check in now</button><span id="checkin-msg" class="muted" role="status"></span></div>
    <div class="legend"><span><i class="dot"></i> Check-ins</span><span><i class="dot alt"></i> Planned activity</span></div>
-   <div class="chart-note">Sample values only — this chart is not connected to real tracking data.</div>
+   <div class="chart-note" id="activity-note"></div>
   </article>
   <article class="card">
    <span class="eyebrow">Your setup</span><h2 style="margin:5px 0">Safety readiness</h2><p>Based on the information saved in this browser.</p>
@@ -222,7 +215,6 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 
 <section class="view" id="view-sos">
  <article class="card sosarea"><div class="eyebrow">Emergency assistance</div><h2>Emergency SOS</h2><p>Press and hold, then confirm, to message your trusted contacts.</p><div class="beacon" id="beacon"><svg class="holdring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46"/></svg><button class="sosbutton" id="sos-trigger" aria-label="SOS. Press and hold for 3 seconds">SOS</button></div><p class="muted">Hold for 3 seconds. Releasing early cancels.</p><p><strong id="sos-readiness">Checking alert delivery status…</strong></p><div class="actions" style="justify-content:center"><span class="tag warn" id="tag-sms">Auto alerts: checking…</span><span class="tag warn" id="tag-push">Notifications: checking…</span></div></article>
- <article class="card" style="margin-top:16px"><div class="eyebrow">Nearby emergency help</div><h3>Find nearby police stations</h3><p>With your permission, BeaconHer sends your coordinates to OpenStreetMap’s public data service to search nearby police stations. This does not alert or contact the police. Listings may be incomplete or outdated.</p><div class="actions"><button class="btn primary" type="button" id="sos-stations-btn">Find nearby stations</button><a class="btn" href="tel:112">Call 112</a></div><div class="list" id="sos-stations-list" aria-live="polite" style="margin-top:12px"></div></article>
  <div class="notice">BeaconHer texts your trusted contacts; it does not contact emergency services. If you are in immediate danger, call <a href="tel:112"><b>112</b></a> (India) or your local emergency number.</div>
  <article class="card"><h3>Before an emergency</h3><p>• Add trusted contacts and verify their numbers.</p><p>• Only contacts who connected themselves (Telegram Start) or agreed are messaged. Send a test message first.</p><div class="actions"><button class="btn" data-go="contacts">Manage trusted contacts</button></div></article>
 </section>
@@ -234,7 +226,6 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
 
 <section class="view" id="view-location">
  <div class="grid two"><article class="card"><h2>Location status</h2><p>Allow location access to see yourself on the map. Tracking stays on this device.</p><div class="actions"><button class="btn primary" id="locate-btn">Show my location</button><button class="btn" id="track-btn">Start live tracking</button></div><div class="readout" id="readout"></div><p class="muted" id="location-result" style="margin-top:18px">Location has not been requested.</p></article><article class="card"><h2>Privacy controls</h2><p>Your location is shared with others only when you create a link or send an SOS. You can stop at any time; links also expire automatically.</p><span class="tag warn" id="share-tag">Not sharing</span><div id="share-box" style="margin-top:16px"></div></article></div>
- <article class="card" style="margin-top:16px"><div class="eyebrow">Nearby emergency help</div><h3>Police stations near you</h3><p>Search within 10 km of your current location. Location access is requested only when you press the button; coordinates are sent to OpenStreetMap’s public data service. Listings may be incomplete or outdated.</p><button class="btn primary" type="button" id="location-stations-btn">Find nearby police stations</button><div class="list" id="location-stations-list" aria-live="polite" style="margin-top:12px"></div></article>
  <div class="livemap"><div id="map"></div><div class="mapcontent" id="map-placeholder"><div><div class="pin">◎</div><h3>Your map appears here</h3><p>Press “Show my location” to begin.</p></div></div></div>
 </section>
 
@@ -326,30 +317,20 @@ function sosActivate(){if(window.SafeNetCloud&&window.SafeNetCloud.runSOS)return
  ["pointerup","pointerleave","pointercancel","blur","keyup"].forEach(ev=>b.addEventListener(ev,stop));
  b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();start()}});
  b.addEventListener("contextmenu",e=>e.preventDefault());})();
-var map=null,marker=null,accCircle=null,trail=null,watchId=null,pts=[],stationLayer=null,lastFix=null,nearbyStations=[];
+var map=null,marker=null,accCircle=null,trail=null,watchId=null,pts=[];
 const brandColor=()=>getComputedStyle(document.body).getPropertyValue("--brand").trim()||"#1e7b63";
 function ensureMap(){const out=$("#location-result");if(map)return true;
  if(!window.L){out.textContent="The map library could not load. Check your internet connection and reload.";return false}
  $("#map-placeholder").hidden=true;map=L.map("map").setView([22.3,73.2],5);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap contributors"}).addTo(map);
- trail=L.polyline([],{weight:5,opacity:.85,color:brandColor()}).addTo(map);stationLayer=L.layerGroup().addTo(map);return true}
-function showFix(p,recenter){const c=p.coords,ll=[c.latitude,c.longitude],col=brandColor();lastFix={lat:c.latitude,lon:c.longitude,accuracy:c.accuracy};
+ trail=L.polyline([],{weight:5,opacity:.85,color:brandColor()}).addTo(map);return true}
+function showFix(p,recenter){const c=p.coords,ll=[c.latitude,c.longitude],col=brandColor();
  if(!marker){marker=L.marker(ll,{icon:L.divIcon({className:"me-wrap",html:'<div class="me"></div>',iconSize:[24,24],iconAnchor:[12,12]}),zIndexOffset:1000}).addTo(map).bindTooltip("You are here",{permanent:true,direction:"top",offset:[0,-14]});accCircle=L.circle(ll,{radius:c.accuracy,color:col,weight:1,fillOpacity:.12}).addTo(map);map.setView(ll,17)}
  else{marker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy);if(recenter)map.panTo(ll)}
  if(watchId!==null){pts.push(ll);trail.setLatLngs(pts)}
  const kmh=c.speed==null?"–":(c.speed*3.6).toFixed(1)+" km/h";
  $("#location-result").textContent=`${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}`;
  $("#readout").innerHTML=`<span>Accuracy <b>±${Math.round(c.accuracy)} m</b></span><span>Speed <b>${kmh}</b></span><span>Updated <b>${new Date(p.timestamp).toLocaleTimeString()}</b></span>`}
-function stationDistance(a,b){const rad=x=>x*Math.PI/180,R=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function mapsDirectionsUrl(origin,station){return "https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(origin.lat+","+origin.lon)+"&destination="+encodeURIComponent(station.lat+","+station.lon)+"&travelmode=driving"}
-function renderStations(host,stations,origin){if(!host)return;if(!stations.length){host.innerHTML='<div class="empty">No police stations were found within 10 km. Try Google Maps or call 112 if you need urgent help.</div>';return}host.innerHTML=stations.map((st,i)=>`<div class="item"><div><strong>${esc(st.name)}</strong><small>${st.distance.toFixed(1)} km away · OpenStreetMap data</small>${st.address?`<small>${esc(st.address)}</small>`:""}</div><a class="btn" href="${mapsDirectionsUrl(origin,st)}" target="_blank" rel="noopener noreferrer">Directions</a></div>`).join("")}
-async function searchNearbyStations(origin,source){const host=source==="sos"?$("#sos-stations-list"):$("#location-stations-list");if(host)host.innerHTML='<div class="empty">Searching OpenStreetMap for nearby police stations…</div>';const query=`[out:json][timeout:20];(node["amenity"="police"](around:10000,${origin.lat},${origin.lon});way["amenity"="police"](around:10000,${origin.lat},${origin.lon});relation["amenity"="police"](around:10000,${origin.lat},${origin.lon}););out center tags;`;
- try{let data=null,lastError=null;const endpoints=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];for(const endpoint of endpoints){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);try{const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:"data="+encodeURIComponent(query),signal:controller.signal});if(!response.ok)throw new Error("Map data service returned "+response.status);data=await response.json();break}catch(error){lastError=error;console.warn("Overpass endpoint failed:",endpoint,error)}finally{clearTimeout(timer)}}if(!data)throw lastError||new Error("All map data services are unavailable");const found=(data.elements||[]).map(el=>{const lat=el.lat??el.center?.lat,lon=el.lon??el.center?.lon;if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;const tags=el.tags||{},name=tags.name||tags["name:en"]||"Police station";const address=[tags["addr:street"],tags["addr:city"]||tags["addr:district"]].filter(Boolean).join(", ");return {id:el.type+"/"+el.id,name,address,lat,lon,distance:stationDistance(origin,{lat,lon})}}).filter(Boolean).sort((a,b)=>a.distance-b.distance).slice(0,8);nearbyStations=found;renderStations(host,found,origin);
- if(map&&source!=="sos"){if(!stationLayer)stationLayer=L.layerGroup().addTo(map);stationLayer.clearLayers();found.forEach(st=>L.marker([st.lat,st.lon]).bindPopup(`<strong>${esc(st.name)}</strong><br>${st.distance.toFixed(1)} km away<br><a href="${mapsDirectionsUrl(origin,st)}" target="_blank" rel="noopener noreferrer">Get directions</a>`).addTo(stationLayer));if(found.length){const bounds=L.latLngBounds([[origin.lat,origin.lon],...found.map(st=>[st.lat,st.lon])]);map.fitBounds(bounds.pad(.18),{maxZoom:14})}}
- }catch(err){console.error("Nearby station search failed",err);if(host)host.innerHTML='<div class="empty">Could not load nearby station data right now. Check your connection and try again. For urgent help in India, call 112.</div>'}}
-function requestStationSearch(source){if(!navigator.geolocation){alert("Location is not supported by this browser.");return}const host=source==="sos"?$("#sos-stations-list"):$("#location-stations-list");if(host)host.innerHTML='<div class="empty">Requesting location permission…</div>';navigator.geolocation.getCurrentPosition(p=>{const origin={lat:p.coords.latitude,lon:p.coords.longitude};lastFix={...origin,accuracy:p.coords.accuracy};if(source!=="sos"){if(!ensureMap())return;showFix(p,true)}searchNearbyStations(origin,source)},err=>{if(host)host.innerHTML=err.code===1?'<div class="empty">Location permission was denied. Allow location access in browser settings to search nearby stations.</div>':'<div class="empty">Could not determine your location. Check GPS/location services and try again.</div>'},{enableHighAccuracy:true,timeout:20000,maximumAge:60000})}
-$("#location-stations-btn").onclick=()=>requestStationSearch("location");
-$("#sos-stations-btn").onclick=()=>requestStationSearch("sos");
 function geoError(err){$("#location-result").textContent=err.code===1?"Location permission was denied. Allow it in your browser's site settings.":"Unable to get location. Turn on GPS or location services and try again."}
 const geoOpts={enableHighAccuracy:true,timeout:20000,maximumAge:0},geoLow={enableHighAccuracy:false,timeout:20000,maximumAge:60000};
 $("#locate-btn").onclick=()=>{const out=$("#location-result");if(!navigator.geolocation){out.textContent="Location is not supported by this browser.";return}if(!ensureMap())return;out.textContent="Requesting location permission…";navigator.geolocation.getCurrentPosition(p=>showFix(p,true),e=>{if(e.code===3||e.code===2){out.textContent="GPS is slow, trying approximate location…";navigator.geolocation.getCurrentPosition(p=>showFix(p,true),geoError,geoLow)}else geoError(e)},geoOpts)};
@@ -374,4 +355,5 @@ applyTheme(localStorage.getItem(THEME_KEY)||"daylight");updateProfile();refreshD
 <script src="config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="cloud.js" defer></script>
+<script src="activity.js" defer></script>
 </body></html>

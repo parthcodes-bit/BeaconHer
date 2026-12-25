@@ -347,7 +347,7 @@
     const t = document.createElement('div');
     t.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:14px;background:var(--surface,#fff);color:var(--ink,#111);border:2px solid var(--brand,#1e7b63);box-shadow:0 10px 30px #0004;font-weight:600';
     t.innerHTML = '<span>⏰ ' + esc(text) + '</span>';
-    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Done'; b.onclick = () => t.remove();
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Done'; b.onclick = () => { try { window.BeaconHerActivity?.log('reminder'); } catch {} t.remove(); };
     t.appendChild(b); box.appendChild(t); setTimeout(() => t.remove(), 120000);
     try { navigator.vibrate?.([200, 100, 200]); } catch {}
   }
