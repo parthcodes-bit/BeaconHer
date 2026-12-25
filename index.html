@@ -197,7 +197,8 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
   <article class="card">
    <div class="analytics-head"><div><span class="eyebrow">Weekly overview</span><h2 style="margin:4px 0">Safety activity</h2><p>Your planned reminders and check-ins for this week.</p></div><span class="tag">This week</span></div>
    <div class="chart-wrap" role="img" aria-label="Weekly safety activity chart"></div>
-   <div class="actions" style="margin-top:14px"><button class="btn primary" id="checkin-now" type="button">I’m safe — check in now</button><span id="checkin-msg" class="muted" role="status"></span></div>
+   <div class="actions" style="margin-top:14px"><button class="btn primary" id="checkin-now" type="button">I’m safe — check in now</button><button class="btn danger" id="help-now" type="button">I need help</button><span id="checkin-msg" class="muted" role="status"></span></div>
+   <div id="activity-missed" role="status" hidden></div>
    <div class="legend"><span><i class="dot"></i> Check-ins</span><span><i class="dot alt"></i> Planned activity</span></div>
    <div class="chart-note" id="activity-note"></div>
   </article>

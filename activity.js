@@ -18,7 +18,9 @@
   .chart-wrap .col .bar{width:100%;min-height:0;animation-duration:.5s}
   .chart-wrap .col .bar.zero{height:3px!important;opacity:.35;border-radius:2px}
   .chart-wrap .val{font-size:12px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
-  .chart-wrap .bar-group.today .bar-label{color:var(--brand);font-weight:800}`;
+  .chart-wrap .bar-group.today .bar-label{color:var(--brand);font-weight:800}
+  .chart-wrap .bar-group.missed .bar-label{color:#c0561a;font-weight:800}
+  #activity-missed{margin-top:10px;padding:10px 14px;border-radius:12px;border:1.5px solid #c0561a;font-size:14px;font-weight:600}`;
   document.head.appendChild(style);
 
   function checkins() {
@@ -40,7 +42,7 @@
     return DAYS.map((name, i) => {
       const date = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i), key = dayKey(date);
       return {
-        name, short: SHORT[i], today: i === dow, future: i > dow,
+        name, short: SHORT[i], today: i === dow, future: i > dow, past: i < dow,
         planned: schedule.filter(it => matches(it.day, name)).length,
         done: log.filter(c => dayKey(new Date(c.t)) === key).length
       };
@@ -50,19 +52,24 @@
   function render() {
     const wrap = $('.chart-wrap');
     if (!wrap) return;
-    const data = weekData(), max = Math.max(1, ...data.map(d => Math.max(d.planned, d.done)));
+    const data = weekData().map(d => ({ ...d, missed: d.past && d.planned > d.done ? d.planned - d.done : 0 })), max = Math.max(1, ...data.map(d => Math.max(d.planned, d.done)));
     const h = v => v ? Math.max(6, Math.round(v / max * MAXH)) : 0;
     const bar = (v, cls, label) => `<div class="col"><span class="val">${v || ''}</span><div class="bar ${cls}${v ? '' : ' zero'}" style="${v ? 'height:' + h(v) + 'px' : ''}" title="${label}"></div></div>`;
-    wrap.innerHTML = data.map(d => `<div class="bar-group${d.today ? ' today' : ''}" title="${d.name}: ${plural(d.done, 'check-in')}, ${d.planned} planned">
+    wrap.innerHTML = data.map(d => `<div class="bar-group${d.today ? ' today' : ''}${d.missed ? ' missed' : ''}" title="${d.name}: ${plural(d.done, 'check-in')}, ${d.planned} planned${d.missed ? ', ' + d.missed + ' missed' : ''}">
       <div class="pair">${bar(d.planned, 'alt', d.planned + ' planned')}${bar(d.done, '', plural(d.done, 'check-in'))}</div>
-      <span class="bar-label">${d.short}</span></div>`).join('');
+      <span class="bar-label">${d.short}${d.missed ? ' !' : ''}</span></div>`).join('');
     const done = data.reduce((a, d) => a + d.done, 0), planned = data.reduce((a, d) => a + d.planned, 0);
     const today = data.find(d => d.today);
     const summary = !done && !planned ? 'No activity yet. Add a reminder in Safety Schedule or tap “check in now”.'
       : `This week: ${plural(done, 'check-in')} · ${planned} planned reminder${planned === 1 ? '' : 's'}.`;
     wrap.setAttribute('aria-label', 'Weekly safety activity chart. ' + summary);
     const note = $('#activity-note');
-    if (note) note.textContent = summary + ' Today: ' + plural(today ? today.done : 0, 'check-in') + '. Check-ins are your own log; nobody is notified.';
+    if (note) note.textContent = summary + ' Today: ' + plural(today ? today.done : 0, 'check-in') + '. Checking in does not notify anyone. If you need help, tap “I need help”.';
+    const missed = data.filter(d => d.missed), box = $('#activity-missed');
+    if (box) {
+      box.hidden = !missed.length;
+      box.textContent = missed.length ? 'Missed check-ins: ' + missed.map(d => `${d.short} (${d.done} of ${d.planned})`).join(', ') + '. A missed check-in does not mean you were unsafe, but if you are worried about someone, contact them.' : '';
+    }
   }
 
   function log(source) {
@@ -78,6 +85,7 @@
     const m = $('#checkin-msg'); if (m) { m.textContent = 'Checked in ✓'; setTimeout(() => { m.textContent = ''; }, 2500); }
   });
 
+  $('#help-now')?.addEventListener('click', () => { if (typeof window.sosActivate === 'function') window.sosActivate(); });
   window.BeaconHerActivity = { log, render, weekData };
   ['safenet:datachange', 'safenet:signedin', 'safenet:guest', 'safenet:signedout', 'storage'].forEach(e => window.addEventListener(e, render));
   const baseDash = window.refreshDashboard;
