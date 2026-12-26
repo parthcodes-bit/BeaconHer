@@ -195,18 +195,12 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
  <button class="circle" id="circle" data-go="contacts" aria-label="Your trusted circle. Open contacts"><i class="ring r1"></i><i class="ring r2"></i><i class="ring r3"></i><span class="you" id="circle-you">U</span><span id="circle-nodes"></span></button></article>
  <div class="grid two" style="margin-top:16px">
   <article class="card">
-   <div class="analytics-head"><div><span class="eyebrow">Weekly overview</span><h2 style="margin:4px 0">Safety activity</h2><p>Illustrative activity chart for the prototype.</p></div><span class="tag">This week</span></div>
-   <div class="chart-wrap" aria-label="Sample weekly safety activity bar chart">
-    <div class="bar-group"><div class="bar" style="height:42%"></div><span class="bar-label">Mon</span></div>
-    <div class="bar-group"><div class="bar" style="height:68%"></div><span class="bar-label">Tue</span></div>
-    <div class="bar-group"><div class="bar alt" style="height:54%"></div><span class="bar-label">Wed</span></div>
-    <div class="bar-group"><div class="bar" style="height:82%"></div><span class="bar-label">Thu</span></div>
-    <div class="bar-group"><div class="bar alt" style="height:61%"></div><span class="bar-label">Fri</span></div>
-    <div class="bar-group"><div class="bar" style="height:35%"></div><span class="bar-label">Sat</span></div>
-    <div class="bar-group"><div class="bar alt" style="height:73%"></div><span class="bar-label">Sun</span></div>
-   </div>
+   <div class="analytics-head"><div><span class="eyebrow">Weekly overview</span><h2 style="margin:4px 0">Safety activity</h2><p>Your planned reminders and check-ins for this week.</p></div><span class="tag">This week</span></div>
+   <div class="chart-wrap" role="img" aria-label="Weekly safety activity chart"></div>
+   <div class="actions" style="margin-top:14px"><button class="btn primary" id="checkin-now" type="button">I’m safe — check in now</button><button class="btn danger" id="help-now" type="button">I need help</button><span id="checkin-msg" class="muted" role="status"></span></div>
+   <div id="activity-missed" role="status" hidden></div>
    <div class="legend"><span><i class="dot"></i> Check-ins</span><span><i class="dot alt"></i> Planned activity</span></div>
-   <div class="chart-note">Sample values only — this chart is not connected to real tracking data.</div>
+   <div class="chart-note" id="activity-note"></div>
   </article>
   <article class="card">
    <span class="eyebrow">Your setup</span><h2 style="margin:5px 0">Safety readiness</h2><p>Based on the information saved in this browser.</p>
@@ -268,9 +262,10 @@ body{background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--b
  </article>
  <div class="grid two" style="margin-top:16px"><article class="card"><h2>Privacy & security</h2><div class="list"><div class="item"><div><strong>Location permission</strong><small>Request only when needed.</small></div><span class="tag">Ask first</span></div><div class="item"><div><strong>Profile visibility</strong><small>Production app should default to private.</small></div><span class="tag">Private</span></div><div class="item"><div><strong>Data storage</strong><small>Guests: this browser only. Signed in: saved to your account.</small></div><span class="tag">Local or cloud</span></div></div></article>
  <article class="card"><h2>Notifications</h2><p>Reminders and alerts use these channels.</p><div class="list"><div class="item"><div><strong>Safety reminders</strong><small>Turn on in Safety Schedule (needs an account).</small></div><span class="tag">Push</span></div><div class="item"><div><strong>SOS alerts to contacts</strong><small>Telegram (automatic) or your own SMS / WhatsApp.</small></div><span class="tag">Telegram · Phone</span></div></div></article></div>
+ <article class="card" style="margin-top:16px"><h2>Install BeaconHer</h2><p>Install BeaconHer on a supported phone or computer for an app-like experience. Push alerts depend on browser and device support.</p><button class="btn primary" id="install-app-btn" type="button" hidden>Install BeaconHer</button><p class="muted" id="install-app-note" aria-live="polite">If no install button appears, use your browser menu and choose “Install app” or “Add to Home Screen”.</p></article>
  <div class="notice">Security: accounts use Supabase sign-in with hashed passwords, and each user’s data is protected by database rules so only that user can read it. Guest data stays in this browser. BeaconHer is not a substitute for emergency services.</div>
 </section>
-<footer>BeaconHer 4.5 · Safety features are not a substitute for emergency services.</footer>
+<footer>BeaconHer 4.7 · Safety features are not a substitute for emergency services.</footer>
 </main></div>
 <button class="fab" data-go="sos" aria-label="Open SOS">SOS</button>
 
@@ -426,8 +421,32 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 
 applyTheme(localStorage.getItem(THEME_KEY)||"daylight");updateProfile();refreshDashboard();renderContacts();renderSchedule();const start=location.hash.slice(1);if(titles[start])go(start);
 </script>
+<script>
+// Register the PWA worker on secure origins. Push permission is requested only after a user action.
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(err => console.warn('BeaconHer service worker:', err)));
+}
+let beaconHerInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault(); beaconHerInstallPrompt = event;
+  const button = document.getElementById('install-app-btn'); if (button) button.hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  beaconHerInstallPrompt = null;
+  const note = document.getElementById('install-app-note'); if (note) note.textContent = 'BeaconHer is installed on this device.';
+  const button = document.getElementById('install-app-btn'); if (button) button.hidden = true;
+});
+document.addEventListener('DOMContentLoaded', () => {
+  const button = document.getElementById('install-app-btn');
+  button?.addEventListener('click', async () => {
+    if (!beaconHerInstallPrompt) { const note = document.getElementById('install-app-note'); if (note) note.textContent = 'Open your browser menu and choose Install app or Add to Home Screen.'; return; }
+    beaconHerInstallPrompt.prompt(); await beaconHerInstallPrompt.userChoice; beaconHerInstallPrompt = null; button.hidden = true;
+  });
+});
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script src="config.js" defer></script>
 <script src="auth.js" defer></script>
 <script src="cloud.js" defer></script>
+<script src="activity.js" defer></script>
 </body></html>

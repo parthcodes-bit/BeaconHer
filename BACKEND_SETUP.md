@@ -70,3 +70,24 @@ Upload this folder to GitHub Pages / Netlify. `SITE_URL` must match it (live-loc
 | `safety-chat` | AI assistant via free Gemini key (30 messages/hour/user); basic offline tips if unavailable |
 | `send-reminders` | Cron: due reminders → Web Push |
 | `sms-status` | Optional Twilio delivery webhook |
+
+
+## Trusted-contact push alerts (BeaconHer update)
+
+This update adds opt-in Web Push alerts for trusted contacts. Each contact must open their own invitation link and tap **Enable notifications** on their own device. A user's own push subscription is not reused for contacts.
+
+1. In Supabase Dashboard → SQL Editor, run `supabase/contact_push_schema.sql`. This migration creates only the two new `contact_push_*` tables; it does not reset or modify your existing tables or user data. Do not run a database reset.
+2. Confirm the following Edge Function secrets are set: `SITE_URL=https://parthcodes-bit.github.io/BeaconHer`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`. The public VAPID key in `config.js` must match `VAPID_PUBLIC_KEY`. Never put the private key in website files or GitHub.
+3. From the project folder, deploy the updated functions:
+
+   ```bash
+   npx supabase@latest functions deploy sos
+   npx supabase@latest functions deploy send-reminders
+   ```
+
+   `send-reminders` is redeployed because it shares the updated push helper.
+4. Upload the website files to the existing GitHub Pages repository, keeping the `/BeaconHer/` folder path and all `assets` intact.
+5. Open BeaconHer over HTTPS, sign in, go to Emergency Contacts, and use **Invite to push alerts** for a trusted contact. Send the link privately to the intended contact. They must open it on each device where they want alerts and tap **Enable notifications**.
+6. Send a clearly labelled test alert first. A test alert is not an emergency and should not be used to verify a real emergency response.
+
+Push delivery depends on the recipient's browser, network, notification permission, and device settings. The website cannot force a siren sound or override silent mode / Do Not Disturb. Keep Telegram and SMS/phone fallback available. For emergencies in India, call 112 directly.

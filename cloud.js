@@ -6,7 +6,7 @@
   const cfg = () => window.SAFENET_CONFIG || {};
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const readLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const caps = { loaded: false, telegram: false, telegramBot: null, sms: false, smsDryRun: false, push: false, chat: false, links: false };
+  const caps = { loaded: false, telegram: false, telegramBot: null, sms: false, smsDryRun: false, push: false, pushContacts: false, chat: false, links: false };
   const SHARE_KEY = 'safenet_active_share'; // device-local, deliberately not synced
 
   /* ---------- capability status ---------- */
@@ -18,12 +18,12 @@
   }
   function setTag(el, text, ok) { if (!el) return; el.textContent = text; el.classList.toggle('warn', !ok); }
   function renderReadiness() {
-    const chans = [caps.telegram && 'Telegram', caps.sms && (caps.smsDryRun ? 'SMS (test mode)' : 'SMS')].filter(Boolean);
+    const chans = [caps.telegram && 'Telegram', caps.sms && (caps.smsDryRun ? 'SMS (test mode)' : 'SMS'), caps.pushContacts && 'trusted-contact push'].filter(Boolean);
     const msg = $('#sos-readiness');
     if (msg) msg.textContent = !C()?.ready() ? 'Sign in for automatic alerts. You can always send SOS from your own phone.'
       : !caps.loaded ? 'Cannot reach the BeaconHer server. You can still send SOS from your own phone.'
       : chans.length ? 'Ready: SOS messages your connected contacts via ' + chans.join(' and ') + '.'
-      : 'No automatic channel is set up on the server yet. Use “Send from my phone”.';
+      : 'No automatic channel is set up yet. Invite a trusted contact to enable push alerts, connect Telegram, or use “Send from my phone”.';
     setTag($('#tag-sms'), 'Auto alerts: ' + (caps.loaded && chans.length ? chans.join(' + ') : caps.loaded ? 'not set up' : 'unavailable'), caps.loaded && chans.length && !(caps.smsDryRun && !caps.telegram));
     refreshPushUi();
   }
@@ -131,7 +131,7 @@
   }
 
   const STATUS_TEXT = { queued: 'Queued', sent: 'Sent to carrier', delivered: 'Delivered', undelivered: 'Not delivered', failed: 'Failed', dry_run: 'Test mode (not sent)', accepted: 'Accepted', sending: 'Sending' };
-  const chLabel = ch => ch === 'telegram' ? 'Telegram' : 'SMS';
+  const chLabel = ch => ch === 'telegram' ? 'Telegram' : ch === 'push' ? 'Push notification' : 'SMS';
   const statusOf = r => !r.ok ? 'Failed' + (r.error ? ' — ' + r.error : '')
     : r.channel === 'telegram' ? 'Delivered to Telegram' : (STATUS_TEXT[r.status] || r.status);
 
@@ -183,12 +183,17 @@
 
   /* ---------- Telegram contacts ---------- */
   function decorateContacts() {
-    if (!caps.telegram || !C()?.ready()) return;
+    if (!C()?.ready()) return;
     const list = contactsLS();
     $$('#contact-list .item').forEach((el, i) => {
       const c = list[i], acts = el.querySelector('.actions');
-      if (!c || !acts || acts.querySelector('[data-tg],.tg-tag')) return;
-      acts.insertAdjacentHTML('afterbegin', c.id && tgLinked.has(c.id) ? '<span class="tag tg-tag">Telegram connected</span>' : `<button class="btn" data-tg="${i}" type="button">Connect Telegram</button>`);
+      if (!c || !acts) return;
+      if (caps.telegram && !acts.querySelector('[data-tg],.tg-tag')) {
+        acts.insertAdjacentHTML('afterbegin', c.id && tgLinked.has(c.id) ? 'Telegram connected' : `<button class="btn" type="button" data-tg="${i}">Connect Telegram</button>`);
+      }
+      if (!acts.querySelector('[data-push-invite]')) {
+        const b = document.createElement('button'); b.className = 'btn'; b.type = 'button'; b.dataset.pushInvite = String(i); b.textContent = 'Invite to push alerts'; acts.appendChild(b);
+      }
     });
   }
   async function inviteTelegram(i) {
@@ -221,7 +226,35 @@
       dBody().innerHTML = `<p><b>${esc(e.message)}</b></p>`;
     }
   }
-  $('#contact-list')?.addEventListener('click', e => { const b = e.target.closest('[data-tg]'); if (b) inviteTelegram(+b.dataset.tg); });
+  async function invitePush(i) {
+    const list = contactsLS(); let contact = list[i];
+    if (!contact) return;
+    if (!C()?.ready()) { alert('Sign in before inviting trusted contacts.'); return; }
+    if (!contact.id) { contact.id = newId(); localStorage.setItem('safenet_contacts', JSON.stringify(list)); window.dispatchEvent(new Event('safenet:datachange')); }
+    if (!dlg.open) dlg.showModal();
+    dTitle().textContent = 'Invite ' + contact.name + ' to BeaconHer alerts';
+    dBody().textContent = 'Creating a secure invitation…'; setActions([{ label: 'Close', fn: closeDlg }]);
+    try {
+      await C().flush();
+      const r = await C().call('sos', { action: 'push_invite', contactId: contact.id });
+      const message = `Hi ${contact.name}, I added you as a trusted contact on BeaconHer. If you agree to receive emergency push alerts, open this link and tap Enable notifications: ${r.url} You can turn notifications off at any time in your device settings. This link expires in ${r.expiresInDays} days.`;
+      dBody().innerHTML = `<p>Send this invitation to ${esc(contact.name)}. They must open it and explicitly enable notifications on their own device before they can receive SOS push alerts.</p><p><a href="${esc(r.url)}" target="_blank" rel="noopener">Open invitation</a></p><p class="muted">The invitation expires in ${Number(r.expiresInDays) || 30} days. SMS/WhatsApp and Telegram remain separate fallback channels.</p>`;
+      const phone = normPhone(contact.phone);
+      setActions([
+        { label: 'Copy invitation', cls: 'primary', fn: async () => { try { await navigator.clipboard.writeText(message); } catch {} } },
+        ...(phone.length > 8 ? [{ label: 'WhatsApp', fn: () => window.open('https://wa.me/' + phone.slice(1) + '?text=' + encodeURIComponent(message), '_blank', 'noopener') }] : []),
+        ...(navigator.share ? [{ label: 'Share…', fn: () => navigator.share({ title: 'BeaconHer trusted-contact invitation', text: message }).catch(() => {}) }] : []),
+        { label: 'Close', fn: closeDlg }
+      ]);
+    } catch (e) {
+      dBody().textContent = e.message || 'Could not create the invitation.';
+      setActions([{ label: 'Close', fn: closeDlg }]);
+    }
+  }
+  $('#contact-list')?.addEventListener('click', e => {
+    const tg = e.target.closest('[data-tg]'); if (tg) inviteTelegram(+tg.dataset.tg);
+    const push = e.target.closest('[data-push-invite]'); if (push) invitePush(+push.dataset.pushInvite);
+  });
   const baseRenderContacts = window.renderContacts;
   if (typeof baseRenderContacts === 'function') window.renderContacts = function () { baseRenderContacts(); decorateContacts(); };
 
